@@ -1,0 +1,112 @@
+/* Feature grid ("What We Clear" / "Properties We Clear").
+   Operator 2026-11-14: compact, even cards. The old bento tiles were 200-240px tall for a
+   two-to-five word title. Now every card is one row: the icon in an ice disc, the title
+   beside it. 1 column on phones, 2 from 640px, 3 from 990px (6 items = two even rows).
+   Midnight section, white cards, one title size. */
+
+.jk-features__head { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.jk-features__grid { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+
+.jk-features__tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 88px;
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
+  border-radius: var(--radius-md);
+  /* Every card is the lightest surface (white) whatever the section background. */
+  --surface-heading: var(--jk-blue);
+  --focus-color: var(--jk-blue);
+  background: var(--jk-white);
+  border: 1px solid var(--jk-hairline-light);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform var(--t-base) var(--ease-hover), box-shadow var(--t-base) var(--ease-hover);
+}
+.jk-features.jk-surface--night .jk-features__tile { border-color: transparent; }
+
+/* Icon: brand-blue glyph in an ice disc. */
+.jk-features__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--jk-ice);
+  color: var(--jk-blue);
+}
+/* span.jk-bob (jk-motion.css) sets inline-block; keep the disc a grid so the glyph centres. */
+.jk-features__icon.jk-bob { display: inline-grid; }
+.jk-features__glyph { display: block; width: 30px; height: 30px; }
+.jk-features__glyph .jk-icon { width: 100%; height: 100%; }
+
+.jk-features__title {
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+  line-height: 1.1;
+  color: var(--surface-heading);
+  text-wrap: balance;
+}
+
+/* Plow-blade hairline along the foot on hover. */
+.jk-features__tile::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: var(--jk-blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-plow) var(--ease-plow);
+}
+
+@media (hover: hover) {
+  .jk-features__tile:hover { transform: translate3d(0, -4px, 0); box-shadow: var(--jk-shadow-light); }
+  .jk-features.jk-surface--night .jk-features__tile:hover { box-shadow: var(--jk-shadow-dark); }
+  .jk-features__tile:hover::after { transform: scaleX(1); }
+  /* One-shot motion per icon, on the glyph (the bob runs on its parent, the draw on its paths). */
+  .jk-features__tile:hover .jk-features__icon--truck .jk-features__glyph { animation: jk-fx-roll 900ms var(--ease-lux); }
+  .jk-features__tile:hover .jk-features__icon--gas-pump .jk-features__glyph { animation: jk-fx-tilt 900ms var(--ease-lux); }
+  .jk-features__tile:hover .jk-features__icon--map-pin .jk-features__glyph { animation: jk-fx-drop 800ms var(--ease-lux); }
+  .jk-features__tile:hover .jk-features__icon--road-horizon .jk-features__glyph { animation: jk-fx-roll 900ms var(--ease-lux); }
+  .jk-features__tile:hover .jk-features__icon--tractor .jk-features__glyph { animation: jk-fx-roll 900ms var(--ease-lux); }
+  .jk-features__tile:hover :is(.jk-features__icon--warehouse, .jk-features__icon--buildings, .jk-features__icon--storefront, .jk-features__icon--house-line, .jk-features__icon--snowflake) .jk-features__glyph { animation: jk-fx-lift 800ms var(--ease-lux); }
+}
+@keyframes jk-fx-roll { 50% { transform: translate3d(5px, 0, 0); } }
+@keyframes jk-fx-tilt { 40% { transform: rotate(-10deg); } 70% { transform: rotate(4deg); } }
+@keyframes jk-fx-drop { 0% { transform: translate3d(0, -6px, 0); opacity: 0.4; } 60% { transform: none; opacity: 1; } }
+@keyframes jk-fx-lift { 50% { transform: translate3d(0, -3px, 0) scale(1.06); } }
+
+@media (min-width: 640px) {
+  .jk-features__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
+  .jk-features__tile { min-height: 104px; }
+}
+@media (min-width: 990px) {
+  .jk-features__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Odd counts: the last card spans the leftover cells so no row has a hole. */
+  .jk-features__grid[data-count='1'] .jk-features__tile { grid-column: 1 / -1; }
+  .jk-features__grid:is([data-count='2'], [data-count='4']) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jk-features__grid:is([data-count='5'], [data-count='8']) .jk-features__tile:last-child { grid-column: span 2; }
+  .jk-features__grid[data-count='7'] .jk-features__tile:last-child { grid-column: 1 / -1; }
+}
+
+/* Phones: centred (operator 2026-11-14; text-align for .jk-section is in jk-base.css). */
+@media (max-width: 767px) {
+  /* Operator 2026-11-14: on phones the card keeps icon left, title beside it (not centred),
+     and the cards are small: 40px disc, 56px row. */
+  .jk-features__tile { justify-content: flex-start; text-align: left; min-height: 56px; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-1); border-radius: var(--radius-sm); }
+  .jk-features__icon { width: 40px; height: 40px; }
+  .jk-features__glyph { width: 22px; height: 22px; }
+  .jk-features__title { font-size: 1.125rem; }
+  .jk-features__grid { gap: var(--sp-1); }
+}
+/* Small phones: two narrow cards side by side (operator 2026-11-14). Icon left, title
+   beside it at 16px (the phone minimum); cards in a row share the taller one's height. */
+@media (max-width: 639px) {
+  .jk-features__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jk-features__tile { gap: var(--sp-1); padding: var(--sp-1); }
+  .jk-features__icon { width: 32px; height: 32px; }
+  .jk-features__glyph { width: 18px; height: 18px; }
+  .jk-features__title { font-size: 1rem; line-height: 1.15; overflow-wrap: anywhere; }
+}

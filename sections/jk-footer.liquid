@@ -1,0 +1,147 @@
+{%- comment -%}
+  Footer (spec §8): midnight band, snow cap on the top edge with a slow shimmer, a giant
+  outlined "JK" watermark drifting at very low opacity (display type, not the logo).
+  Contact items come from Theme settings > Business info and each hides when empty.
+  The Privacy Policy link is always present (PIPEDA: reachable where data is collected).
+{%- endcomment -%}
+{{ 'jk-section-footer.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign biz_name = settings.business_name | default: shop.name
+  assign has_phone = false
+  if settings.phone_tel != blank and settings.phone_display != blank
+    assign has_phone = true
+  endif
+  # Audit SEO-04 (2026-11-15): one service-area list site-wide; this setting is only an override.
+  assign town_source = section.settings.towns | default: settings.service_area_schema
+  assign towns = town_source | newline_to_br | split: '<br />'
+  assign privacy_url = '/policies/privacy-policy'
+  if shop.privacy_policy
+    assign privacy_url = shop.privacy_policy.url
+  endif
+  assign quote_label = settings.quote_label | default: 'Get a Quote'
+  assign quote_href = settings.quote_anchor | default: '#quote'
+-%}
+
+<footer class="jk-footer jk-surface--night" data-footer data-ambient>
+  <div class="jk-snowcap" aria-hidden="true"><span class="jk-snowcap__shine"></span></div>
+  <svg class="jk-snowcap__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <clipPath id="jk-cap-clip" clipPathUnits="objectBoundingBox">
+      <path d="M0,1 L0,0.5 C0.03,0.2 0.07,0.6 0.11,0.38 C0.15,0.12 0.2,0.52 0.25,0.32 C0.3,0.08 0.35,0.62 0.41,0.4 C0.46,0.14 0.5,0.54 0.55,0.3 C0.6,0.06 0.65,0.56 0.7,0.36 C0.75,0.14 0.8,0.52 0.85,0.3 C0.9,0.1 0.95,0.56 1,0.42 L1,1 Z"/>
+    </clipPath>
+  </svg>
+  <div class="jk-footer__wm" aria-hidden="true"><span class="jk-footer__watermark">JK</span></div>
+
+  <div class="jk-container jk-footer__inner">
+    <div class="jk-footer__grid" data-stagger="100">
+      <div class="jk-footer__col jk-footer__brand" data-reveal="rise">
+        {%- render 'jk-logo', href: routes.root_url, tone: 'white', class: 'jk-footer__logo' -%}
+        {%- if settings.service_area_short != blank -%}
+          <p class="jk-footer__area">{{ settings.service_area_short | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <nav class="jk-footer__col" aria-labelledby="jk-footer-services" data-reveal="rise">
+          <h2 class="jk-footer__title" id="jk-footer-services">{{ 'footer.services' | t }}</h2>
+          <ul class="jk-footer__list" role="list">
+            {%- for block in section.blocks -%}
+              {%- if block.settings.label != blank -%}
+                <li {{ block.shopify_attributes }}><a class="jk-footer__link jk-link-wipe" href="{{ block.settings.url | default: '/' }}">{{ block.settings.label | escape }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+
+      {%- if town_source != blank -%}
+        <div class="jk-footer__col" data-reveal="rise">
+          <h2 class="jk-footer__title">{{ 'footer.service_area' | t }}</h2>
+          <ul class="jk-footer__list jk-footer__list--plain" role="list">
+            {%- for town in towns -%}
+              {%- assign t = town | split: "|" | first | strip -%}
+              {%- if t != blank -%}<li>{{ t | escape }}</li>{%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      <div class="jk-footer__col" data-reveal="rise">
+        <h2 class="jk-footer__title">{{ 'footer.contact' | t }}</h2>
+        {%- if has_phone or settings.email != blank or settings.hours != blank or settings.facebook_url != blank -%}
+        <ul class="jk-footer__list jk-footer__contact" role="list">
+          {%- if has_phone -%}
+            <li><a class="jk-footer__link jk-link-wipe" href="tel:{{ settings.phone_tel }}"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>{{ settings.phone_display | escape }}</span></a></li>
+          {%- endif -%}
+          {%- if settings.email != blank -%}
+            <li><a class="jk-footer__link jk-link-wipe" href="mailto:{{ settings.email }}"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-envelope"/></svg><span>{{ settings.email | escape }}</span></a></li>
+          {%- endif -%}
+          {%- if settings.hours != blank -%}
+            <li class="jk-footer__hours"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>{{ settings.hours | escape }}</span></li>
+          {%- endif -%}
+          {%- if settings.facebook_url != blank -%}
+            <li><a class="jk-footer__link jk-link-wipe" href="{{ settings.facebook_url }}" target="_blank" rel="noopener"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-facebook-logo"/></svg><span>Facebook</span><span class="jk-visually-hidden"> ({{ 'general.opens_new_window' | t }})</span></a></li>
+          {%- endif -%}
+        </ul>
+        {%- endif -%}
+        <a class="jk-btn jk-btn--primary jk-footer__quote" href="{{ quote_href }}">{{ quote_label | escape }}</a>
+      </div>
+    </div>
+
+    <div class="jk-footer__bottom" data-reveal="fade">
+      {%- assign year = 'now' | date: '%Y' -%}
+      <p class="jk-small">{{ 'footer.copyright' | t: year: year, name: biz_name }}</p>
+      <nav class="jk-footer__legal" aria-label="{{ 'footer.nav_label' | t }}">
+        <a class="jk-footer__link jk-link-wipe jk-small" href="{{ privacy_url }}">{{ 'footer.privacy' | t }}</a>
+        {%- if shop.terms_of_service -%}
+          <a class="jk-footer__link jk-link-wipe jk-small" href="{{ shop.terms_of_service.url }}">{{ 'footer.terms' | t }}</a>
+        {%- endif -%}
+      </nav>
+      {%- if section.settings.credit != blank -%}
+        <p class="jk-small jk-footer__credit">{{ section.settings.credit }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "jk-shopify-footer",
+  "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "towns",
+      "label": "Service area list (override)",
+      "info": "Leave empty to show Theme settings > Business info > Areas served, the one list shared with the Service Area sections and search engines. One place per line."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "credit",
+      "label": "Credit line",
+      "info": "Optional. Shown at the very bottom."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "service_link",
+      "name": "Service link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "text", "id": "url", "label": "Link", "info": "A page path such as /pages/acreage-snow-removal" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        { "type": "service_link", "settings": { "label": "Acreage Snow Removal", "url": "/pages/acreage-snow-removal" } },
+        { "type": "service_link", "settings": { "label": "Business Snow Removal", "url": "/pages/business-snow-removal" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

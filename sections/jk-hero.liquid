@@ -1,0 +1,200 @@
+{%- comment -%}
+  Hero (spec §4, §6.4). variant: home | inner.
+  LCP rules (CLAUDE.md rule 8): the photo is eager, fetchpriority high and preloaded, and
+  is never inside a reveal wrapper. The h1 is painted from the first frame: its entrance
+  is a frost sheet *over* the text that the plow wipes away (jk-section-hero.css), not a
+  clip or opacity on the h1 itself.
+{%- endcomment -%}
+{{ 'jk-section-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign variant = s.variant | default: 'home'
+  assign tone = s.tone | default: 'night'
+  assign has_phone = false
+  if s.show_call and settings.phone_tel != blank and settings.phone_display != blank
+    assign has_phone = true
+  endif
+  assign phone_short = settings.phone_display_short | default: settings.phone_display
+  assign quote_label = s.primary_label | default: settings.quote_label
+-%}
+
+<section
+  class="jk-hero jk-hero--{{ variant }} jk-hero--{{ tone }}{% if s.photo_wide == 'right' %} jk-hero--photo-right{% endif %}"{% if s.photo_wide == 'right' and s.photo_shift %} style="--hero-shift-set: {{ s.photo_shift }}%;"{% endif %}
+  data-hero
+  data-jk-section="hero"
+  data-ambient
+  aria-labelledby="{{ section.id }}-title"
+>
+  <div class="jk-hero__media" data-parallax="0.3">
+    <div class="jk-hero__photo jk-kenburns" style="--kb-origin: {{ s.focal | default: '60% 45%' }};{% if s.focal_wide != blank %} --focal-wide: {{ s.focal_wide }};{% endif %}">
+      {%- render 'jk-responsive-image',
+        image: s.image,
+        fallback: s.fallback,
+        alt: s.image_alt,
+        sizes: '100vw',
+        class: 'jk-hero__img',
+        eager: true,
+        attrs: 'data-hero-img'
+      -%}
+    </div>
+  </div>
+
+  <div class="jk-hero__scrim" aria-hidden="true"></div>
+  {%- render 'jk-ambient', variant: 'grain' -%}
+  {%- if tone == 'day' -%}
+    {%- render 'jk-snowfall', count: 26, mobile: 12, layer: 'far', tone: 'day', sparkle: 6, seed: 3 -%}
+  {%- else -%}
+    {%- render 'jk-snowfall', count: 40, mobile: 14, layer: 'far', tone: 'night', seed: 5 -%}
+    {%- render 'jk-snowfall', count: 14, mobile: 6, layer: 'near', tone: 'night', seed: 11 -%}
+  {%- endif -%}
+
+  <div class="jk-container jk-hero__content">
+    {%- if s.eyebrow != blank -%}
+      <p class="jk-eyebrow jk-hero__eyebrow" data-reveal="rise">{{ s.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    <div class="jk-hero__title-wrap" data-frost-sheet>
+      <h1 class="jk-hero__title" id="{{ section.id }}-title">
+        {%- if s.heading_before != blank -%}<span class="jk-hero__line">{{ s.heading_before | escape }}</span> {% endif -%}
+        {%- if s.heading_highlight != blank -%}<span class="jk-hero__line jk-hero__line--hl">{{ s.heading_highlight | escape }}</span>{%- endif -%}
+        {%- if s.heading_after != blank %} <span class="jk-hero__line">{{ s.heading_after | escape }}</span>{%- endif -%}
+      </h1>
+    </div>
+    {%- comment -%} Fit the frost sheet to the painted text before the first paint (theme.liquid, jkFitFrost). {%- endcomment -%}
+    <script>window.jkFitFrost&&window.jkFitFrost(document.currentScript.previousElementSibling);</script>
+
+    {%- if s.subheading != blank -%}
+      <p class="jk-hero__sub" data-reveal="rise">{{ s.subheading | escape }}</p>
+    {%- endif -%}
+
+    <div class="jk-btn-row jk-btn-row--stack-mobile jk-hero__actions" data-reveal="rise">
+      {%- if quote_label != blank -%}
+        <a class="jk-btn jk-btn--primary" href="{{ s.primary_link | default: settings.quote_anchor }}" data-magnetic>{{ quote_label | escape }}</a>
+      {%- endif -%}
+      {%- if has_phone -%}
+        <a class="jk-btn jk-btn--ghost jk-hero__call" href="tel:{{ settings.phone_tel }}" data-magnetic>
+          <span class="jk-beacon-dot" aria-hidden="true"></span>{{ 'general.call' | t }} {{ phone_short | escape }}
+        </a>
+      {%- elsif s.secondary_label != blank -%}
+        <a class="jk-btn jk-btn--ghost" href="{{ s.secondary_link | default: '#services' }}">{{ s.secondary_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+
+</section>
+
+{% schema %}
+{
+  "name": "Hero",
+  "tag": "div",
+  "class": "jk-shopify-hero",
+  "enabled_on": { "templates": ["index", "page", "404"] },
+  "settings": [
+    {
+      "type": "select",
+      "id": "variant",
+      "label": "Style",
+      "options": [
+        { "value": "home", "label": "Home (full screen)" },
+        { "value": "inner", "label": "Service page" }
+      ],
+      "default": "home"
+    },
+    {
+      "type": "select",
+      "id": "tone",
+      "label": "Scene",
+      "options": [
+        { "value": "night", "label": "Night (heavy snowfall)" },
+        { "value": "day", "label": "Day (light snowfall)" }
+      ],
+      "default": "night"
+    },
+    { "type": "header", "content": "Photo" },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "At least 2400px wide. Without one, the built-in photo below is used."
+    },
+    {
+      "type": "select",
+      "id": "fallback",
+      "label": "Built-in photo",
+      "options": [
+        { "value": "jk-home-night-plow", "label": "Night plow, commercial lot" },
+        { "value": "jk-commercial-night-wide", "label": "Night lot, wide sky" },
+        { "value": "jk-acreage-day", "label": "Acreage laneway, day" }
+      ],
+      "default": "jk-home-night-plow"
+    },
+    {
+      "type": "text",
+      "id": "focal",
+      "label": "Photo focus point",
+      "info": "Where the slow zoom centres, as 'x% y%'.",
+      "default": "60% 45%"
+    },
+    {
+      "type": "select",
+      "id": "photo_wide",
+      "label": "Photo on wide screens",
+      "info": "'Shifted right' moves the photo into the right side and fades it into dark blue behind the heading, from 767px wide. Phones always show the full photo.",
+      "options": [
+        { "value": "full", "label": "Full width" },
+        { "value": "right", "label": "Shifted right" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "range",
+      "id": "photo_shift",
+      "label": "Where the shifted photo starts",
+      "info": "Percent of the screen width from the left. Higher moves the photo further right.",
+      "min": 20, "max": 50, "step": 2, "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "text",
+      "id": "focal_wide",
+      "label": "Photo focus point when shifted right",
+      "info": "As 'x% y%'. Use a higher x (up to 100%) if the truck is cut off at the right edge. Empty uses the focus point above."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Photo description",
+      "info": "Read by screen readers and search engines."
+    },
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "eyebrow", "label": "Small label above the heading" },
+    { "type": "text", "id": "heading_before", "label": "Heading" },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Heading, highlighted part",
+      "info": "Shown on its own line in frost blue."
+    },
+    { "type": "text", "id": "heading_after", "label": "Heading, closing part" },
+    { "type": "text", "id": "subheading", "label": "Short line under the heading" },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "primary_label", "label": "Main button label", "info": "Defaults to the quote label in Theme settings." },
+    { "type": "text", "id": "primary_link", "label": "Main button link", "default": "#quote" },
+    { "type": "checkbox", "id": "show_call", "label": "Show the call button", "info": "Needs a phone number in Theme settings.", "default": true },
+    { "type": "text", "id": "secondary_label", "label": "Second button when there is no phone number", "default": "Our Services" },
+    { "type": "text", "id": "secondary_link", "label": "Second button link", "default": "#services" }
+  ],
+  "presets": [
+    {
+      "name": "Hero",
+      "settings": {
+        "eyebrow": "Snow removal · Strathcona County",
+        "heading_before": "Keeping Sherwood Park and surrounding communities",
+        "heading_highlight": "clear, safe, and accessible",
+        "heading_after": "all winter long."
+      }
+    }
+  ]
+}
+{% endschema %}

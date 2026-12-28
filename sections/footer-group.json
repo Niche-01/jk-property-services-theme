@@ -1,0 +1,45 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "jk-footer",
+      "blocks": {
+        "svc-acreage": {
+          "type": "service_link",
+          "settings": {
+            "label": "Acreage Snow Removal",
+            "url": "/pages/acreage-snow-removal"
+          }
+        },
+        "svc-business": {
+          "type": "service_link",
+          "settings": {
+            "label": "Business Snow Removal",
+            "url": "/pages/business-snow-removal"
+          }
+        }
+      },
+      "block_order": [
+        "svc-acreage",
+        "svc-business"
+      ],
+      "settings": {
+        "towns": "",
+        "credit": "This website is built by <a href=\"https://www.photonmotion.com/\" target=\"_blank\" title=\"https://www.photonmotion.com/\">Photon Motion Inc.</a> © 2026 All Rights Reserved"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

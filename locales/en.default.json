@@ -1,0 +1,109 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "general": {
+    "skip_to_content": "Skip to content",
+    "call": "Call",
+    "call_aria": "Call {{ phone }}",
+    "email_aria": "Email {{ email }}",
+    "facebook": "JK Property Services on Facebook",
+    "opens_new_window": "Opens in a new window",
+    "home": "Home",
+    "logo_alt": "JK Property Services"
+  },
+  "header": {
+    "nav_label": "Main",
+    "menu_open": "Open menu",
+    "menu_close": "Close menu",
+    "drawer_label": "Menu",
+    "sticky_label": "Quick actions",
+    "submenu": "{{ title }}: more links"
+  },
+  "footer": {
+    "services": "Services",
+    "service_area": "Service Area",
+    "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "copyright": "© {{ year }} {{ name }}",
+    "nav_label": "Footer"
+  },
+  "contact": {
+    "call": "Call",
+    "email": "Email",
+    "area": "Service area",
+    "hours": "Hours"
+  },
+  "forms": {
+    "required": "required",
+    "optional": "optional",
+    "optional_details": "Optional details",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Property address or area",
+    "size": "Approximate property size",
+    "message": "Message",
+    "property_type": "Property type",
+    "property_type_placeholder": "Choose one",
+    "business_name": "Business name",
+    "submit": "Request My Quote",
+    "sending": "Sending",
+    "privacy_html": "We only use your details to reply to your quote request. See our <a href=\"{{ url }}\">Privacy Policy</a>.",
+    "success_title": "Thanks, we've got your request.",
+    "success_body": "We'll be in touch soon to talk about your property.",
+    "errors_intro": "Please check the highlighted fields.",
+    "error_name": "Please enter your name.",
+    "error_phone": "Please enter a phone number we can reach you on.",
+    "error_email": "Please enter a valid email.",
+    "error_address": "Please tell us where the property is.",
+    "error_property_type": "Please choose a property type.",
+    "honeypot": "Leave this field empty"
+  },
+  "accessibility": {
+    "quote_close": "Close the quote form",
+    "faq_toggle": "Show or hide the answer",
+    "marquee_paused": "Scrolling list of service areas",
+    "gallery_open": "Open photo {{ index }} of {{ count }}",
+    "gallery_close": "Close photo",
+    "gallery_prev": "Previous photo",
+    "gallery_next": "Next photo",
+    "carousel_slide": "Slide {{ index }} of {{ count }}",
+    "rating": "Rated {{ rating }} out of 5",
+    "gallery_count": "Photo {{ index }} of {{ count }}",
+    "testimonials_label": "Testimonials",
+    "logos_label": "Clients we have worked with"
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search the site",
+    "submit": "Search",
+    "results_for": "Results for “{{ terms }}”",
+    "no_results": "Nothing matched “{{ terms }}”. Try a different word, or get in touch.",
+    "results_count": {
+      "one": "{{ count }} result",
+      "other": "{{ count }} results"
+    },
+    "pagination": "Search result pages"
+  },
+  "password": {
+    "title": "Opening soon",
+    "enter": "Enter store password",
+    "password": "Password",
+    "submit": "Enter"
+  },
+  "proof": {
+    "rating_aria": "Rated {{ score }} out of 5",
+    "reviews": "{{ count }} reviews"
+  },
+  "steps": {
+    "step": "Step {{ number }}"
+  }
+}

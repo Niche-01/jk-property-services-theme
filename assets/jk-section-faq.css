@@ -1,0 +1,77 @@
+/* FAQ accordion. Collapse rules apply only with JS (html.js), so no-JS shows every answer. */
+
+.jk-faq__grid { display: grid; gap: var(--sp-6); }
+.jk-faq .jk-snow { opacity: 0.9; }
+.jk-faq__list { display: block; border-top: 1px solid var(--surface-hairline); }
+
+.jk-faq__item { border-bottom: 1px solid var(--surface-hairline); }
+.jk-faq__q { font: inherit; text-transform: none; letter-spacing: 0; color: inherit; }
+.jk-faq__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--sp-2) 0;   /* operator 2026-11-14: was sp-3; question sat far from its answer */
+  text-align: left;
+  font-family: var(--jk-font-body);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--jk-blue);
+  transition: color var(--t-fast) var(--ease-hover);
+}
+.jk-faq__trigger:hover { color: var(--jk-blue-500); }
+
+/* Plus that turns into a minus: the vertical bar rotates 90deg onto the horizontal. */
+.jk-faq__sign {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  transition: transform var(--t-slow) var(--ease-lux), background-color var(--t-base) var(--ease-hover);
+}
+.jk-faq__sign span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 2px;
+  margin: -1px 0 0 -7px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--t-slow) var(--ease-lux);
+}
+.jk-faq__sign span:last-child { transform: rotate(90deg); }
+.jk-faq__item.is-open .jk-faq__sign { transform: rotate(180deg); }
+.jk-faq__item.is-open .jk-faq__sign span:last-child { transform: rotate(0deg); }
+
+.jk-faq__panel { display: grid; grid-template-rows: 1fr; }
+.jk-faq__inner { overflow: hidden; min-height: 0; }
+.jk-faq__answer { padding: 0 0 var(--sp-4); max-width: 64ch; font-size: 1rem; }
+@media (min-width: 768px) { .jk-faq__answer { font-size: var(--fs-body); } }
+
+html.js .jk-faq__panel { transition: grid-template-rows var(--t-slow) var(--ease-lux); }
+html.js .jk-faq__item:not(.is-open) .jk-faq__panel { grid-template-rows: 0fr; }
+html.js .jk-faq__item:not(.is-open) .jk-faq__inner { visibility: hidden; transition: visibility 0s linear var(--t-slow); }
+html.js .jk-faq__answer { transition: opacity var(--t-slow) var(--ease-lux), transform var(--t-slow) var(--ease-lux); }
+html.js .jk-faq__item:not(.is-open) .jk-faq__answer { opacity: 0; transform: translate3d(0, 10px, 0); }
+
+@media (min-width: 990px) {
+  .jk-faq__grid { grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start; }
+  .jk-faq__head { grid-column: var(--grid-aside); padding-inline-end: var(--sp-6); }
+  .jk-faq__list { grid-column: var(--grid-main); }
+  .jk-faq__head { position: sticky; top: calc(var(--header-h) + var(--sp-6)); }
+}
+
+/* Phones: centred (operator 2026-11-14; text-align for .jk-section is in jk-base.css). */
+@media (max-width: 767px) {
+  /* The question is centred across the row: a left pad the width of the +/- sign
+     balances the sign on the right. Answers centre under it. */
+  .jk-faq__trigger { text-align: center; gap: var(--sp-1); }
+  .jk-faq__qtext { flex: 1; padding-left: calc(40px + var(--sp-1)); }
+  .jk-faq__answer { margin-inline: auto; }
+}

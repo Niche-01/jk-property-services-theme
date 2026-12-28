@@ -1,0 +1,131 @@
+{%- comment -%}
+  Intro (spec §7): the client's "below the fold" paragraphs, split with a cropped photo on
+  desktop, text only on phones. With "Property panel" blocks (Home), the Acreages /
+  Commercial panel stage takes the photo's place, on phones too, below the text. Live: mesh drift. Triggered: a hairline draws across, then
+  the paragraphs plow-sweep in on a stagger. Paragraphs are blocks (2 on Home, 3 on the
+  service pages); the first is set as the lead.
+{%- endcomment -%}
+{{ 'jk-section-intro.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign panels = section.blocks | where: 'type', 'panel'
+  assign has_panels = false
+  if panels.size > 0
+    assign has_panels = true
+  endif
+  assign has_image = false
+  if s.show_image and has_panels == false
+    assign has_image = true
+  endif
+-%}
+{%- if has_panels -%}{{ 'jk-section-property-split.css' | asset_url | stylesheet_tag }}{%- endif -%}
+
+<section
+  class="jk-section jk-intro jk-surface--{{ s.surface | default: 'ice' }}{% if has_image %} jk-intro--with-image{% endif %}{% if has_panels %} jk-intro--with-panels{% endif %}"
+  {% if s.anchor != blank %}id="{{ s.anchor | escape }}"{% endif %}
+  data-jk-section="intro"
+  data-ambient
+  {% if s.heading != blank %}aria-labelledby="{{ section.id }}-heading"{% else %}aria-label="{{ s.label | default: 'Introduction' | escape }}"{% endif %}
+>
+  {%- render 'jk-ambient', variant: 'mesh' -%}
+  <div class="jk-container jk-intro__grid">
+    <div class="jk-intro__text">
+      {%- if s.heading != blank -%}
+        <h2 class="jk-intro__heading" id="{{ section.id }}-heading" data-split>{{ s.heading | escape }}</h2>
+      {%- endif -%}
+      <div class="jk-intro__rule" data-reveal="line" aria-hidden="true"></div>
+      <div class="jk-intro__copy" data-stagger="140">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'paragraph' and block.settings.text != blank -%}
+            <div class="jk-intro__para{% if forloop.first %} jk-intro__para--lead{% endif %}" data-reveal="plow" {{ block.shopify_attributes }}>
+              {{ block.settings.text }}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- if has_panels -%}
+      <div class="jk-intro__panels">
+        {%- render 'jk-split-stage', panels: panels, compact: true, sizes: '(min-width: 990px) 34vw, 100vw' -%}
+      </div>
+    {%- endif -%}
+
+    {%- if has_image -%}
+      <div class="jk-intro__media jk-media" data-reveal="scale">
+        <div class="jk-intro__photo jk-kenburns" style="--kb-origin: {{ s.focal | default: '50% 50%' }}; --kb-delay: -9s;">
+          {%- render 'jk-responsive-image',
+            image: s.image,
+            fallback: s.fallback,
+            alt: s.image_alt,
+            sizes: '(min-width: 990px) 40vw, 1px',
+            class: 'jk-intro__img'
+          -%}
+        </div>
+        {%- render 'jk-ambient', variant: 'grain' -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Intro",
+  "tag": "div",
+  "class": "jk-shopify-intro",
+  "enabled_on": { "templates": ["index", "page"] },
+  "settings": [
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "Background",
+      "options": [
+        { "value": "ice", "label": "Ice" },
+        { "value": "white", "label": "White" }
+      ],
+      "default": "ice"
+    },
+    { "type": "text", "id": "heading", "label": "Heading (optional)" },
+    { "type": "text", "id": "label", "label": "Name for screen readers when there is no heading", "default": "Introduction" },
+    { "type": "text", "id": "anchor", "label": "Anchor id (optional)", "info": "Lets buttons link here, e.g. 'services' for #services." },
+    { "type": "header", "content": "Photo (desktop only)" },
+    { "type": "paragraph", "content": "Not shown when the section has property panels: the panels take its place." },
+    { "type": "checkbox", "id": "show_image", "label": "Show a photo beside the text", "default": true },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    {
+      "type": "select",
+      "id": "fallback",
+      "label": "Built-in photo",
+      "options": [
+        { "value": "jk-acreage-day", "label": "Acreage laneway, day" },
+        { "value": "jk-home-night-plow", "label": "Night plow, commercial lot" },
+        { "value": "jk-commercial-night-wide", "label": "Night lot, wide sky" }
+      ],
+      "default": "jk-acreage-day"
+    },
+    { "type": "text", "id": "focal", "label": "Crop focus point", "info": "As 'x% y%'.", "default": "50% 50%" },
+    { "type": "text", "id": "image_alt", "label": "Photo description" }
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "name": "Paragraph",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Text" }
+      ]
+    },
+    {"type":"panel","name":"Property panel","settings":[{"type":"text","id":"title","label":"Title"},{"type":"text","id":"subline","label":"Line under the title"},{"type":"text","id":"link","label":"Link","info":"e.g. /pages/acreage-snow-removal"},{"type":"text","id":"cta","label":"Link label","default":"Explore"},{"type":"image_picker","id":"image","label":"Photo"},{"type":"select","id":"fallback","label":"Built-in photo","options":[{"value":"jk-acreage-day","label":"Acreage laneway, day"},{"value":"jk-commercial-night-wide","label":"Night lot, wide sky"},{"value":"jk-home-night-plow","label":"Night plow, commercial lot"}],"default":"jk-acreage-day"},{"type":"text","id":"focal","label":"Crop focus point","default":"50% 50%"},{"type":"select","id":"tone","label":"Scene","info":"Night panels get falling snow.","options":[{"value":"day","label":"Day"},{"value":"night","label":"Night"}],"default":"day"}]}
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Intro",
+      "blocks": [
+        { "type": "paragraph" },
+        { "type": "paragraph" }
+      ]
+    }
+  ]
+}
+{% endschema %}

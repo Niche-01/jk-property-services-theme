@@ -1,0 +1,111 @@
+/* Contact page: navy rail (title, copy, contact rows) beside the inline quote form.
+   Phones: rail on top, form under it. From 990px: rail 1-5, form 6-12 (the quote split
+   in jk-tokens.css). Form field styles come from jk-section-quote.css. */
+
+.jk-contact { position: relative; isolation: isolate; overflow: hidden; }
+.jk-contact > .jk-container { position: relative; z-index: var(--z-raised); }
+
+.jk-contact__panel {
+  display: grid;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--jk-white);
+  box-shadow: var(--jk-shadow-light);
+}
+
+/* ------------------------------------------------------------------- rail */
+.jk-contact__rail { position: relative; isolation: isolate; overflow: hidden; }
+.jk-contact__rail .jk-snow { z-index: 1; }
+.jk-contact__rail-in {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  height: 100%;
+  padding: var(--sp-6) var(--gutter) var(--sp-4);
+}
+.jk-contact__eyebrow { color: var(--jk-frost-200); }
+.jk-contact__title {
+  font-size: clamp(2.25rem, 7vw, 4.5rem);
+  line-height: var(--lh-display);
+  color: var(--jk-white);
+  text-wrap: balance;
+}
+.jk-contact__body { color: var(--jk-frost); font-size: var(--fs-lead); line-height: 1.6; }
+
+/* A large outline snowflake turning very slowly behind the rail copy (ambient). */
+.jk-contact__flake {
+  position: absolute;
+  right: -22%;
+  bottom: -8%;
+  z-index: 1;
+  width: 70%;
+  aspect-ratio: 1;
+  height: auto;
+  color: var(--jk-frost);
+  opacity: 0.07;
+  pointer-events: none;
+}
+html.jk-motion-on .jk-contact__flake { animation: jk-contact-turn 90s linear infinite; }
+@keyframes jk-contact-turn { to { transform: rotate(360deg); } }
+
+/* Contact rows: icon disc, label + value, arrow that slides on hover. */
+.jk-contact__list {
+  display: grid;
+  margin: auto 0 0;
+  padding: var(--sp-2) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--jk-hairline-dark);
+}
+.jk-contact__list li + li { border-top: 1px solid var(--jk-hairline-dark); }
+.jk-contact__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 64px;
+  padding-block: var(--sp-1);
+  margin: 0;
+  color: var(--jk-white);
+  text-align: left;
+  text-decoration: none;
+}
+.jk-contact__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: var(--radius-pill);
+  background: rgba(var(--jk-frost-rgb), 0.1);
+  color: var(--jk-frost);
+}
+/* Amber allowed: the call button (§1.7). */
+.jk-contact__icon--beacon { background: var(--jk-beacon); color: var(--jk-midnight); }
+.jk-contact__text { display: grid; min-width: 0; }
+.jk-contact__label { font-size: 1rem; color: var(--jk-frost-200); }
+.jk-contact__value { font-weight: 700; color: var(--jk-white); overflow-wrap: anywhere; }
+.jk-contact__arrow {
+  margin-left: auto;
+  color: var(--jk-frost-200);
+  transition: transform var(--t-fast) var(--ease-hover);
+}
+@media (hover: hover) {
+  .jk-contact__row:hover .jk-contact__arrow { transform: translate3d(6px, 0, 0); }
+  .jk-contact__row:hover .jk-contact__value { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (min-width: 768px) { .jk-contact__label { font-size: var(--fs-small); } }
+
+/* ------------------------------------------------------------------- form */
+.jk-contact__form {
+  padding: var(--sp-4) var(--gutter) var(--sp-6);
+  text-align: left;             /* fields are never centred, phones included (jk-base.css) */
+}
+.jk-contact__form-title { font-size: var(--fs-h3); margin-bottom: var(--sp-3); }
+
+@media (min-width: 990px) {
+  .jk-contact__panel { grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); }
+  .jk-contact__rail { grid-column: 1 / 6; }
+  .jk-contact__form { grid-column: 6 / 13; padding: var(--sp-6); }
+  .jk-contact__rail-in { padding: var(--sp-6) var(--sp-4) var(--sp-4); }
+}

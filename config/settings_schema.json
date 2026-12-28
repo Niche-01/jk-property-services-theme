@@ -1,0 +1,167 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "JK Property Services",
+    "theme_version": "1.0.0",
+    "theme_author": "Photon Motion Inc",
+    "theme_documentation_url": "https://photonmotion.com",
+    "theme_support_url": "https://photonmotion.com"
+  },
+  {
+    "name": "Business info",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Each item below feeds the header, footer, call buttons and search listing. Clear a field and every element that uses it is hidden."
+      },
+      {
+        "type": "text",
+        "id": "business_name",
+        "label": "Business name",
+        "default": "JK Property Services"
+      },
+      {
+        "type": "text",
+        "id": "phone_display",
+        "label": "Phone, as shown",
+        "default": "+1 (780) 777-1750"
+      },
+      {
+        "type": "text",
+        "id": "phone_display_short",
+        "label": "Phone, short form for buttons",
+        "default": "(780) 777-1750"
+      },
+      {
+        "type": "text",
+        "id": "phone_tel",
+        "label": "Phone, dialling format",
+        "info": "Digits with country code, no spaces. Used for tap-to-call links.",
+        "default": "+17807771750"
+      },
+      {
+        "type": "text",
+        "id": "email",
+        "label": "Email address",
+        "default": "jkpropsvc@gmail.com"
+      },
+      {
+        "type": "text",
+        "id": "hours",
+        "label": "Business hours",
+        "info": "Optional. Hidden when empty."
+      },
+      {
+        "type": "text",
+        "id": "service_area_short",
+        "label": "Service area, one line",
+        "default": "Sherwood Park, Strathcona County and surrounding communities"
+      },
+      {
+        "type": "textarea",
+        "id": "service_area_schema",
+        "label": "Areas served",
+        "info": "One place per line. The one list for the Service Area chips (sections set to the site-wide list), the footer and search engines. For a different search-engine name, add it after a | (Edmonton and surrounding rural areas | Edmonton). A line ending in | shows on the site but is not sent to search engines.",
+        "default": "Sherwood Park\nStrathcona County\nArdrossan\nFort Saskatchewan\nEast Edmonton\nBeaumont\nLeduc County\nEdmonton and surrounding rural areas | Edmonton\nNearby acreage communities |"
+      },
+      {
+        "type": "url",
+        "id": "facebook_url",
+        "label": "Facebook page",
+        "info": "Facebook is the only social network shown. The icon appears once this is set."
+      },
+      {
+        "type": "url",
+        "id": "google_business_url",
+        "label": "Google Business Profile link",
+        "info": "The public Google Maps / Business Profile link. Ties the site to the listing for search engines (sameAs) and links the Google rating in the proof strip."
+      },
+      {
+        "type": "header",
+        "content": "For search engines only"
+      },
+      {
+        "type": "textarea",
+        "id": "opening_hours_schema",
+        "label": "Opening hours",
+        "info": "Optional. One line per set of days: days | opens | closes, in 24-hour time. Example: Monday, Tuesday, Wednesday, Thursday, Friday | 07:00 | 18:00. Empty: no hours are sent."
+      },
+      {
+        "type": "text",
+        "id": "price_range",
+        "label": "Price range",
+        "info": "Optional, for example $$. Empty: not sent."
+      }
+    ]
+  },
+  {
+    "name": "Header",
+    "settings": [
+      {
+        "type": "text",
+        "id": "quote_label",
+        "label": "Quote button label",
+        "default": "Get a Quote"
+      },
+      {
+        "type": "text",
+        "id": "quote_anchor",
+        "label": "Quote button target",
+        "info": "The id of the quote form section on each page.",
+        "default": "#quote"
+      }
+    ]
+  },
+  {
+    "name": "Motion",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "cursor_glow",
+        "label": "Cursor ring following the pointer (mouse and trackpad)",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "smooth_scroll",
+        "label": "Smooth scrolling",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "snow_density",
+        "label": "Snow density",
+        "info": "Light halves every snowfall on the site. Use it if older phones scroll unevenly.",
+        "options": [
+          {
+            "value": "full",
+            "label": "Full"
+          },
+          {
+            "value": "light",
+            "label": "Light"
+          }
+        ],
+        "default": "full"
+      }
+    ]
+  },
+  {
+    "name": "Search engine listing",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Social sharing image",
+        "info": "Shown when a page is shared. Falls back to the home photo."
+      },
+      {
+        "type": "textarea",
+        "id": "seo_description",
+        "label": "Fallback meta description",
+        "info": "Used on any page whose own 'Search engine listing' description is empty. Each page's own description (Online Store > Preferences for Home, the page editor for the others) always wins.",
+        "default": "Dependable snow clearing for acreages, rural properties and commercial lots in Sherwood Park, Strathcona County and surrounding communities. Request a quote."
+      }
+    ]
+  }
+]

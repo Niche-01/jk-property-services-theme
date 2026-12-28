@@ -1,0 +1,9 @@
+{%- comment -%}
+  Page loader (operator request, 2026-11-14): brand-blue screen, a frost snowflake turning
+  slowly. Hidden unless html.jk-loading is set by the inline head script in
+  layout/theme.liquid, before the first paint, on the first page of a visit (every page,
+  home included), until the page has fully loaded. Decorative only.
+{%- endcomment -%}
+<div class="jk-loader" aria-hidden="true">
+  <svg class="jk-icon jk-loader__flake" focusable="false"><use href="#i-snowflake"/></svg>
+</div>

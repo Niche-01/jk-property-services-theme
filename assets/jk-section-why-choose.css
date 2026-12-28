@@ -1,0 +1,93 @@
+/* Why Choose Us: midnight band. Intro left, 2x2 cards right on desktop; one column on phones. */
+
+.jk-why__grid { display: grid; gap: var(--sp-8); }
+.jk-why__intro { display: grid; gap: var(--sp-3); align-content: start; }
+.jk-why__lead { font-size: var(--fs-h3); line-height: 1.05; color: var(--jk-frost); max-width: 22ch; }
+.jk-why__body { color: var(--jk-frost-200); }
+.jk-why__body p { max-width: 52ch; }
+
+.jk-why__cards { display: grid; gap: var(--grid-gap); margin: 0; padding: 0; list-style: none; }
+.jk-why__card {
+  position: relative;
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--jk-blue-700);
+  border: 1px solid var(--jk-hairline-dark);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform var(--t-base) var(--ease-hover), box-shadow var(--t-base) var(--ease-hover);
+}
+/* Bento variation: each card carries a different soft frost light, not four identical tiles. */
+.jk-why__card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--jk-frost-rgb), 0.12), transparent);
+  pointer-events: none;
+}
+.jk-why__card--1::before { top: -30%; right: -20%; }
+.jk-why__card--2::before { bottom: -35%; left: -20%; }
+.jk-why__card--3::before { top: -35%; left: -15%; }
+.jk-why__card--4::before { bottom: -30%; right: -25%; }
+/* Frost hairline: the plow blade along the bottom edge. */
+.jk-why__card::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--jk-frost);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-plow) var(--ease-plow);
+}
+@media (hover: hover) {
+  .jk-why__card:hover { transform: translate3d(0, -6px, 0); box-shadow: var(--jk-shadow-dark); }
+  .jk-why__card:hover::after { transform: scaleX(1); }
+}
+
+.jk-why__icon { display: inline-flex; width: 52px; height: 52px; color: var(--jk-frost); }
+.jk-why__icon .jk-icon { width: 100%; height: 100%; }
+.jk-why__title { font-size: var(--fs-h3); color: var(--jk-white); }
+.jk-why__text { color: var(--jk-frost-200); }
+.jk-why__closing { font-weight: 500; color: var(--jk-white); font-size: var(--fs-lead); max-width: none; }   /* one sentence: spans its grid columns */
+
+/* -------------------------------------------- each icon's own loop, never in sync
+   The loop runs on the inner SVG so it does not fight the card's hover transform. */
+.jk-why__icon .jk-icon { transform-origin: 50% 50%; animation-delay: var(--loop-delay, 0s); }
+.jk-why__icon--snowflake .jk-icon { animation: jk-icon-spin 12s linear var(--loop-delay, 0s) infinite; }
+.jk-why__icon--tractor .jk-icon { animation: jk-icon-rock 3.4s var(--ease-soft) var(--loop-delay, 0s) infinite alternate; transform-origin: 50% 85%; }
+.jk-why__icon--chats .jk-icon { animation: jk-icon-pulse 4.2s var(--ease-soft) var(--loop-delay, 0s) infinite; }
+.jk-why__icon--sliders .jk-icon { animation: jk-icon-slide 5s var(--ease-soft) var(--loop-delay, 0s) infinite alternate; }
+.jk-why__icon--truck .jk-icon,
+.jk-why__icon--shield-check .jk-icon,
+.jk-why__icon--check-circle .jk-icon { animation: jk-icon-pulse 5s var(--ease-soft) var(--loop-delay, 0s) infinite; }
+@keyframes jk-icon-spin { to { transform: rotate(360deg); } }
+@keyframes jk-icon-rock { from { transform: translate3d(-2px, 0, 0) rotate(-2deg); } to { transform: translate3d(2px, -1px, 0) rotate(2deg); } }
+@keyframes jk-icon-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.07); opacity: 0.85; } }
+@keyframes jk-icon-slide { from { transform: translate3d(-3px, 0, 0); } to { transform: translate3d(3px, 0, 0); } }
+
+@media (min-width: 640px) {
+  .jk-why__cards { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1100px) {
+  .jk-why__grid { grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); column-gap: var(--grid-gap); }
+  .jk-why__intro { grid-column: var(--grid-aside); padding-inline-end: var(--sp-6); position: sticky; top: calc(var(--header-h) + var(--sp-6)); }
+  /* The cards sit on the page grid itself: main area 5-12, each card 4 columns. */
+  .jk-why__cards { grid-column: var(--grid-main); grid-template-columns: subgrid; }
+  .jk-why__card { grid-column: span 4; }
+  .jk-why__card:nth-child(even) { transform: translate3d(0, var(--sp-6), 0); }   /* staggered bento rhythm */
+  .jk-why__card:nth-child(even):hover { transform: translate3d(0, calc(var(--sp-6) - 6px), 0); }
+  .jk-why__closing { grid-column: var(--grid-main); margin-top: var(--sp-6); }
+}
+
+/* Phones: centred (operator 2026-11-14; text-align for .jk-section is in jk-base.css). */
+@media (max-width: 767px) {
+  .jk-why__lead, .jk-why__body p { margin-inline: auto; }
+  .jk-why__card { justify-items: center; }
+}

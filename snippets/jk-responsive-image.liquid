@@ -1,0 +1,78 @@
+{%- comment -%}
+  One responsive <img> for every photo in the theme.
+  - image set in the editor  -> Shopify image_url srcset (the CDN serves WebP/AVIF)
+  - no image set             -> the processed theme asset (WebP <picture> + JPEG fallback),
+                                WebP 400 / 600 / 800 / 1200 / full, JPEG 800 / 1200 / full
+                                (brand/IMAGE-PROCESSING.md; 400 / 600 from dev/make-variants.mjs)
+
+  Params
+    image          image_picker value (may be blank)
+    fallback       asset base name: 'jk-home-night-plow' | 'jk-commercial-night-wide' | 'jk-acreage-day'
+    alt            alt text (required for meaning; '' only for decorative)
+    sizes          sizes attribute (default 100vw)
+    class          class on the <img>
+    eager          true for the first hero only: eager + fetchpriority high. Audit PERF-03
+                   (2026-11-15): the theme-asset photo has no separate <link rel=preload> any
+                   more; the eager high-priority <img> right there is found just as early by the
+                   preload scanner, and a second srcset could never disagree with it again.
+                   An editor image keeps Shopify's preload: true (same srcset by construction).
+    attrs          extra raw attributes for the <img> (e.g. data-hero-img)
+    max_width      cap for the editor-image srcset (default 1920)
+{%- endcomment -%}
+{%- liquid
+  assign sizes = sizes | default: '100vw'
+  assign max_width = max_width | default: 1920
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if eager
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+
+  case fallback
+    when 'jk-home-night-plow'
+      assign fw = 1672
+      assign fh = 941
+    when 'jk-commercial-night-wide'
+      assign fw = 1671
+      assign fh = 941
+    else
+      assign fallback = 'jk-acreage-day'
+      assign fw = 1920
+      assign fh = 1080
+  endcase
+-%}
+{%- if image != blank -%}
+  {%- liquid
+    if max_width >= 1920
+      assign widths = '400, 600, 800, 1200, 1600, 1920'
+    elsif max_width >= 1600
+      assign widths = '400, 600, 800, 1200, 1600'
+    else
+      assign widths = '400, 600, 800, 1200'
+    endif
+  -%}
+  {%- if eager -%}
+    {{ image | image_url: width: max_width | image_tag: widths: widths, sizes: sizes, loading: loading, fetchpriority: priority, preload: true, alt: alt, class: class }}
+  {%- else -%}
+    {{ image | image_url: width: max_width | image_tag: widths: widths, sizes: sizes, loading: loading, alt: alt, class: class, decoding: 'async' }}
+  {%- endif -%}
+{%- else -%}
+  {%- capture webp_set -%}{{ fallback | append: '-400.webp' | asset_url }} 400w, {{ fallback | append: '-600.webp' | asset_url }} 600w, {{ fallback | append: '-800.webp' | asset_url }} 800w, {{ fallback | append: '-1200.webp' | asset_url }} 1200w, {{ fallback | append: '.webp' | asset_url }} {{ fw }}w{%- endcapture -%}
+  {%- capture jpg_set -%}{{ fallback | append: '-800.jpg' | asset_url }} 800w, {{ fallback | append: '-1200.jpg' | asset_url }} 1200w, {{ fallback | append: '.jpg' | asset_url }} {{ fw }}w{%- endcapture -%}
+  <picture>
+    <source type="image/webp" srcset="{{ webp_set }}" sizes="{{ sizes }}">
+    <img
+      src="{{ fallback | append: '-1200.jpg' | asset_url }}"
+      srcset="{{ jpg_set }}"
+      sizes="{{ sizes }}"
+      width="{{ fw }}"
+      height="{{ fh }}"
+      alt="{{ alt | escape }}"
+      class="{{ class }}"
+      loading="{{ loading }}"
+      fetchpriority="{{ priority }}"
+      decoding="{% if eager %}sync{% else %}async{% endif %}"
+      {{ attrs }}>
+  </picture>
+{%- endif -%}

@@ -1,0 +1,94 @@
+/* Service area: white band with town chips, then a midnight marquee band.
+   The white band blends into midnight at its foot (light -> night transition). */
+
+.jk-area { position: relative; }
+.jk-area__top::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 40%;
+  background: linear-gradient(180deg, transparent, rgba(var(--jk-frost-rgb), 0.35));
+  pointer-events: none;
+  z-index: 0;
+}
+.jk-area__grid { display: grid; gap: var(--sp-6); }
+.jk-area__intro { display: grid; gap: var(--sp-2); align-content: start; }
+
+.jk-area__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jk-area__town {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--touch);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--jk-white);
+  border: 1px solid var(--jk-hairline-light);
+  box-shadow: var(--jk-shadow-light);
+  color: var(--jk-blue);
+  font-weight: 700;
+}
+.jk-area__pin { width: 1.25em; height: 1.25em; color: var(--jk-blue-500); transform-origin: 50% 100%; }
+/* Pins pulse in sequence, one after another round the list. */
+.jk-area__pin { animation: jk-pin-pulse 6s var(--ease-soft) calc(var(--pin-i, 0) * 0.6s) infinite; }
+@keyframes jk-pin-pulse {
+  0%, 18%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  8% { transform: translate3d(0, -3px, 0) scale(1.12); }
+}
+/* Pins drop in with their chip on entry (on the wrapper, so the pulse loop can run on the svg). */
+.jk-area__pinwrap { display: inline-flex; }
+html.jk-motion-on .jk-area__town:not(.is-in) .jk-area__pinwrap { opacity: 0; transform: translate3d(0, -14px, 0); }
+html.jk-motion-on .jk-area__town .jk-area__pinwrap { transition: opacity var(--t-base) var(--ease-lux), transform var(--t-slow) var(--ease-lux); transition-delay: calc(var(--reveal-delay, 0ms) + 200ms); }
+
+.jk-area__note { margin-top: var(--sp-4); }
+
+/* Operator 2026-11-14: stacked at every width, the heading block as a header over the
+   place list (was aside 1-4 + list 5-12). Both span the full container. */
+.jk-area__grid { gap: var(--sp-4); }
+/* Operator 2026-11-14: everything centred in the section. */
+.jk-area__grid { justify-items: center; text-align: center; }
+.jk-area__list { justify-content: center; }
+.jk-area__grid p { margin-inline: auto; }   /* paragraphs keep their measure but sit centred */
+
+/* ------------------------------------------------------------- marquee band */
+.jk-area__band {
+  position: relative;
+  padding-block: var(--sp-8);
+  overflow: hidden;
+}
+.jk-area__band::before {        /* the light-to-night seam */
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--jk-frost-rgb), 0.4), transparent);
+}
+.jk-area__mq-set { display: flex; align-items: center; flex: none; }
+.jk-area__mq-item {
+  flex: none;
+  padding-inline: 0.35em;
+  font-family: var(--jk-font-display);
+  font-weight: 900;
+  font-size: var(--fs-display-xl);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-display);
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(var(--jk-frost-rgb), 0.7);
+  white-space: nowrap;
+}
+.jk-area__mq-flake { flex: none; width: clamp(28px, 4vw, 56px); height: clamp(28px, 4vw, 56px); margin-inline: 0.4em; color: var(--jk-frost); opacity: 0.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jk-area__band .jk-marquee__track { width: auto; flex-wrap: wrap; justify-content: center; padding-inline: var(--gutter); }
+  .jk-area__mq-set { flex-wrap: wrap; justify-content: center; }
+  .jk-area__mq-set--dup { display: none; }
+  .jk-area__mq-item { font-size: var(--fs-h1); }
+}

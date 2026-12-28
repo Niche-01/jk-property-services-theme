@@ -1,0 +1,84 @@
+/* Testimonials: grid (<= 3) or single-quote carousel (> 3). Loaded only when shown. */
+
+.jk-quotes { position: relative; isolation: isolate; overflow: hidden; }
+.jk-quotes__mark {
+  position: absolute;
+  top: -0.1em;
+  right: 4vw;
+  z-index: 0;
+  font-family: var(--jk-font-display);
+  font-weight: 900;
+  font-size: clamp(14rem, 34vw, 30rem);
+  line-height: 1;
+  color: var(--jk-frost);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: jk-quote-drift 24s var(--ease-soft) infinite alternate;
+}
+@keyframes jk-quote-drift { to { transform: translate3d(-3vw, 2vw, 0) rotate(-4deg); } }
+.jk-quotes__heading { margin-bottom: var(--sp-6); max-width: 18ch; }
+
+.jk-quotes__track { margin: 0; padding: 0; list-style: none; }
+.jk-quotes__card {
+  position: relative;
+  display: grid;
+  gap: var(--sp-3);
+  height: 100%;
+  margin: 0;
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-hairline);
+  box-shadow: var(--jk-shadow-light);
+}
+.jk-quotes__text { margin: 0; }
+.jk-quotes__text p { font-size: var(--fs-lead); line-height: 1.55; color: var(--surface-heading); font-weight: 500; }
+.jk-quotes__by { display: grid; gap: 0; }
+.jk-quotes__name { font-weight: 700; color: var(--surface-heading); }
+.jk-quotes__where { color: var(--surface-muted); }
+
+/* Stars twinkle one after another (the filled ones), on a long loop. */
+.jk-quotes__stars { display: flex; gap: var(--sp-1); }
+.jk-quotes__star { width: 20px; height: 20px; color: var(--jk-steel); opacity: 0.45; }
+.jk-quotes__star.is-on { color: var(--jk-blue-500); opacity: 1; animation: jk-twinkle 5s var(--ease-soft) calc(var(--star-i) * 0.25s) infinite; }
+@keyframes jk-twinkle { 0%, 20%, 100% { transform: scale(1); } 10% { transform: scale(1.18) rotate(8deg); } }
+
+/* ---------------------------------------------------------------- grid mode */
+.jk-quotes__wrap--grid .jk-quotes__track { display: grid; gap: var(--grid-gap); }
+@media (min-width: 768px) {
+  /* On the site grid: 3 quotes = 4 columns each, 2 = 6 each, 1 = 8. */
+  .jk-quotes__wrap--grid .jk-quotes__track { grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); }
+  .jk-quotes__wrap--grid .jk-quotes__item { grid-column: span 4; }
+  .jk-quotes__wrap--grid .jk-quotes__item:only-child { grid-column: 1 / 9; }
+  .jk-quotes__wrap--grid .jk-quotes__item:first-child:nth-last-child(2),
+  .jk-quotes__wrap--grid .jk-quotes__item:nth-child(2):last-child { grid-column: span 6; }
+  .jk-quotes__wrap--grid .jk-quotes__item:nth-child(2) { transform: translate3d(0, var(--sp-6), 0); }
+  html.jk-motion-on .jk-quotes__wrap--grid .jk-quotes__item:nth-child(2):not(.is-in) { transform: translate3d(0, calc(var(--sp-6) + 28px), 0); }
+}
+
+/* ------------------------------------------------------------ carousel mode */
+.jk-quotes__wrap--carousel .jk-quotes__viewport { overflow: hidden; border-radius: var(--radius-md); }
+.jk-quotes__wrap--carousel .jk-quotes__track {
+  display: flex;
+  transition: transform var(--t-slow) var(--ease-lux);
+  transform: translate3d(calc(var(--slide, 0) * -100%), 0, 0);
+}
+.jk-quotes__wrap--carousel .jk-quotes__item { flex: 0 0 100%; padding-inline: 1px; }
+.jk-quotes__wrap--carousel .jk-quotes__card { padding: var(--sp-6) var(--sp-4); }
+@media (min-width: 990px) {
+  .jk-quotes__wrap--carousel { max-width: 900px; }
+  .jk-quotes__wrap--carousel .jk-quotes__text p { font-size: var(--fs-h3); }
+}
+.jk-quotes__dots { display: flex; flex-wrap: wrap; gap: 0; margin-top: var(--sp-2); }
+.jk-quotes__dot { position: relative; width: var(--touch); height: var(--touch); }
+.jk-quotes__dot::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 8px; height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--jk-steel);
+  transition: transform var(--t-base) var(--ease-lux), background-color var(--t-base) var(--ease-hover);
+}
+.jk-quotes__dot[aria-current='true']::after { background: var(--jk-blue); transform: scale(1.5); }

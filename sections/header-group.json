@@ -1,0 +1,41 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "jk-header",
+      "blocks": {
+        "link-acreage": { "type": "link", "settings": { "label": "Acreage", "url": "/pages/acreage-snow-removal" } },
+        "link-commercial": { "type": "link", "settings": { "label": "Commercial", "url": "/pages/business-snow-removal" } },
+        "link-area": { "type": "link", "settings": { "label": "Service Area", "url": "/#service-area" } },
+        "link-faq": { "type": "link", "settings": { "label": "FAQ", "url": "/#faq" } },
+        "link-contact": { "type": "link", "settings": { "label": "Contact", "url": "/pages/contact" } }
+      },
+      "block_order": [
+        "link-acreage",
+        "link-commercial",
+        "link-area",
+        "link-faq",
+        "link-contact"
+      ],
+      "settings": {
+        "menu": "",
+        "show_utility": true,
+        "utility_text": "Snow removal in Sherwood Park & Strathcona County",
+        "show_sticky_bar": true
+      }
+    }
+  },
+  "order": [
+    "header"
+  ]
+}

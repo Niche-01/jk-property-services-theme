@@ -1,0 +1,338 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "jk-hero",
+      "settings": {
+        "variant": "home",
+        "tone": "night",
+        "fallback": "jk-home-night-plow",
+        "focal": "58% 55%",
+        "photo_wide": "right",
+        "photo_shift": 36,
+        "focal_wide": "88% 55%",
+        "image_alt": "Snow removal truck plowing a commercial lot at night in Strathcona County",
+        "eyebrow": "Snow removal · Strathcona County",
+        "heading_before": "Snow Removal for",
+        "heading_highlight": "Acreages & Businesses",
+        "heading_after": "in Sherwood Park",
+        "subheading": "Keeping Sherwood Park and surrounding communities clear, safe, and accessible all winter long.",
+        "primary_label": "Get a Quote",
+        "primary_link": "#quote",
+        "show_call": true,
+        "secondary_label": "Our Services",
+        "secondary_link": "#services"
+      }
+    },
+    "proof": {
+      "type": "jk-proof",
+      "settings": {
+        "show_section": false,
+        "label": "Why customers trust us",
+        "surface": "white"
+      }
+    },
+    "intro": {
+      "type": "jk-intro",
+      "blocks": {
+        "p1": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>When winter hits, you need a snow removal company you can count on. We provide dependable snow clearing services for acreages, rural properties, commercial lots, and businesses throughout Sherwood Park and surrounding areas.</p>"
+          }
+        },
+        "p2": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>From long acreage driveways to large commercial parking lots, we have the equipment and experience to keep your property accessible and ready for whatever winter brings.</p>"
+          }
+        },
+        "acreage": {
+          "type": "panel",
+          "settings": {
+            "title": "Acreages",
+            "subline": "Long laneways, shops and turnaround areas",
+            "link": "/pages/acreage-snow-removal",
+            "cta": "Explore",
+            "fallback": "jk-acreage-day",
+            "focal": "45% 55%",
+            "tone": "day"
+          }
+        },
+        "commercial": {
+          "type": "panel",
+          "settings": {
+            "title": "Commercial Property",
+            "subline": "Parking lots, access roads and loading zones",
+            "link": "/pages/business-snow-removal",
+            "cta": "Explore",
+            "fallback": "jk-commercial-night-wide",
+            "focal": "72% 60%",
+            "tone": "night"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "acreage",
+        "commercial"
+      ],
+      "settings": {
+        "surface": "ice",
+        "heading": "",
+        "label": "About our snow removal",
+        "fallback": "jk-acreage-day",
+        "focal": "30% 55%",
+        "image_alt": "Plow truck clearing a snow-covered acreage laneway",
+        "anchor": "services",
+        "show_image": false
+      }
+    },
+    "why": {
+      "type": "jk-why-choose",
+      "blocks": {
+        "r1": {
+          "type": "reason",
+          "settings": {
+            "icon": "tractor",
+            "title": "Specialized Property Experience",
+            "text": "We understand the demands of clearing large acreages and commercial properties."
+          }
+        },
+        "r2": {
+          "type": "reason",
+          "settings": {
+            "icon": "snowflake",
+            "title": "Reliable Winter Service",
+            "text": "Dependable snow clearing to help keep your property accessible throughout the season."
+          }
+        },
+        "r3": {
+          "type": "reason",
+          "settings": {
+            "icon": "chats",
+            "title": "Service You Can Count On",
+            "text": "Professional, straightforward communication and a commitment to customer satisfaction."
+          }
+        },
+        "r4": {
+          "type": "reason",
+          "settings": {
+            "icon": "sliders",
+            "title": "Customized Snow Removal",
+            "text": "Solutions tailored to your property's size, layout, and snow removal needs."
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {
+        "heading": "Why Choose Us?",
+        "lead": "The Right Equipment. Reliable Service. Peace of Mind.",
+        "body": "<p>Choosing the right snow removal company makes all the difference during an Alberta winter. We understand that every property has different requirements, and we take pride in providing service that gets the job done properly.</p>",
+        "closing": "We provide acreage and commercial snow removal services throughout Sherwood Park and surrounding communities."
+      }
+    },
+    "area": {
+      "type": "jk-service-area",
+      "blocks": {
+        "t1": {
+          "type": "town",
+          "settings": {
+            "name": "Sherwood Park"
+          }
+        },
+        "t2": {
+          "type": "town",
+          "settings": {
+            "name": "Strathcona County"
+          }
+        },
+        "t3": {
+          "type": "town",
+          "settings": {
+            "name": "Ardrossan"
+          }
+        },
+        "t4": {
+          "type": "town",
+          "settings": {
+            "name": "Fort Saskatchewan"
+          }
+        },
+        "t5": {
+          "type": "town",
+          "settings": {
+            "name": "East Edmonton"
+          }
+        },
+        "t6": {
+          "type": "town",
+          "settings": {
+            "name": "Nearby acreage communities"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6"
+      ],
+      "settings": {
+        "source": "site",
+        "heading": "Service Area",
+        "intro": "Our service area includes:",
+        "footnote": "Don't see your location listed? Get in touch to find out if we service your area.",
+        "footnote_link_text": "Get in touch",
+        "anchor": "service-area",
+        "show_marquee": true,
+        "speed": 45
+      }
+    },
+    "faq": {
+      "type": "jk-faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "What types of properties do you service?",
+            "answer": "<p>We specialize in snow removal for acreages, rural properties, commercial parking lots, industrial properties, and larger private driveways.</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "What areas do you provide snow removal services in?",
+            "answer": "<p>We service Sherwood Park, Strathcona County, and surrounding communities. Contact us to confirm availability in your area.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer seasonal snow removal contracts?",
+            "answer": "<p>Contact us to discuss seasonal snow removal arrangements and find a service plan that works for your property.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Can you clear large commercial parking lots?",
+            "answer": "<p>Yes! We provide snow clearing solutions for larger commercial properties, parking areas, access roads, and loading zones.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "How do I get a snow removal quote?",
+            "answer": "<p>Simply contact us with your property location, approximate size, and snow removal requirements. We'll discuss your needs and provide a quote. We’re also willing to visit your location to get a better understanding of what is required.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "heading": "Snow Removal FAQs",
+        "anchor": "faq",
+        "open_first": true,
+        "emit_schema": true,
+        "surface": "ice"
+      }
+    },
+    "quote": {
+      "type": "jk-quote",
+      "settings": {
+        "anchor": "quote",
+        "heading": "Don't Let Snow Slow You Down This Winter",
+        "body": "<p>Whether you need dependable acreage snow removal or professional commercial snow clearing, we're here to help.</p><p>Get ahead of the next snowfall and arrange your winter snow removal service today.</p><p>Contact us for a quote and let's get your property winter-ready.</p>",
+        "show_call": true,
+        "call_label": "Call",
+        "form_mode": "choose",
+        "form_tag": "",
+        "label_acreage": "Acreage / Residential",
+        "label_commercial": "Commercial / Business",
+        "service_acreage": "Acreage / Residential snow removal quote",
+        "service_commercial": "Commercial / Business snow removal quote"
+      }
+    },
+    "testimonials": {
+      "type": "jk-testimonials",
+      "settings": {
+        "show_section": false,
+        "heading": "What Our Customers Say",
+        "interval": 7,
+        "surface": "white"
+      }
+    },
+    "steps": {
+      "type": "jk-steps",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "title": "Quote",
+            "text": "<p>Simply contact us with your property location, approximate size, and snow removal requirements.</p>"
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "title": "Site visit",
+            "text": "<p>We’re also willing to visit your location to get a better understanding of what is required.</p>"
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "title": "Seasonal plan",
+            "text": "<p>Contact us to discuss seasonal snow removal arrangements and find a service plan that works for your property.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "settings": {
+        "show_section": false,
+        "surface": "ice",
+        "eyebrow": "",
+        "heading": "How It Works",
+        "intro": "",
+        "anchor": "how-it-works"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "proof",
+    "intro",
+    "why",
+    "steps",
+    "area",
+    "testimonials",
+    "faq",
+    "quote"
+  ]
+}

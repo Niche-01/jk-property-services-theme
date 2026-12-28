@@ -1,0 +1,112 @@
+{%- comment -%}
+  FAQ (spec §4.1). Real <button aria-expanded aria-controls>, first item open.
+  Without JS every answer is shown (collapse CSS is scoped to html.js).
+  Height animates with grid-template-rows 0fr -> 1fr (spec §6.4 allows it); the plus
+  turns into a minus; the answer fades and rises in. Emits FAQPage JSON-LD from the blocks.
+{%- endcomment -%}
+{{ 'jk-section-faq.css' | asset_url | stylesheet_tag }}
+
+{%- assign s = section.settings -%}
+<section
+  class="jk-section jk-faq jk-surface--{{ s.surface | default: 'ice' }}"
+  id="{{ s.anchor | default: 'faq' }}"
+  data-jk-section="faq"
+  data-ambient
+  aria-labelledby="{{ section.id }}-heading"
+>
+  {%- render 'jk-snowfall', count: 18, mobile: 10, layer: 'far', tone: 'day', seed: 29 -%}
+  <div class="jk-container jk-faq__grid">
+    <div class="jk-faq__head">
+      <h2 id="{{ section.id }}-heading" data-split>{{ s.heading | escape }}</h2>
+    </div>
+
+    <jk-accordion class="jk-faq__list" data-stagger="90">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign open = false
+          if forloop.first and s.open_first
+            assign open = true
+          endif
+          assign item_id = section.id | append: '-' | append: block.id
+        -%}
+        <div class="jk-faq__item{% if open %} is-open{% endif %}" data-accordion-item data-reveal="rise" {{ block.shopify_attributes }}>
+          <h3 class="jk-faq__q">
+            <button
+              class="jk-faq__trigger"
+              type="button"
+              id="{{ item_id }}-btn"
+              aria-expanded="{{ open }}"
+              aria-controls="{{ item_id }}-panel"
+              data-accordion-trigger
+            >
+              <span class="jk-faq__qtext">{{ block.settings.question | escape }}</span>
+              <span class="jk-faq__sign" aria-hidden="true"><span></span><span></span></span>
+            </button>
+          </h3>
+          <div class="jk-faq__panel" id="{{ item_id }}-panel" role="region" aria-labelledby="{{ item_id }}-btn">
+            <div class="jk-faq__inner">
+              <div class="jk-faq__answer">{{ block.settings.answer }}</div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </jk-accordion>
+  </div>
+
+  {%- if s.emit_schema and section.blocks.size > 0 -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {%- for block in section.blocks -%}
+            {
+              "@type": "Question",
+              "name": {{ block.settings.question | strip_html | json }},
+              "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | strip | json }} }
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      }
+    </script>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "tag": "div",
+  "class": "jk-shopify-faq",
+  "enabled_on": { "templates": ["index", "page"] },
+  "max_blocks": 16,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Snow Removal FAQs" },
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "faq" },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first question", "default": true },
+    { "type": "checkbox", "id": "emit_schema", "label": "Add FAQ structured data for search engines", "info": "Use on one page only.", "default": true },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "Background",
+      "options": [
+        { "value": "ice", "label": "Ice" },
+        { "value": "white", "label": "White" }
+      ],
+      "default": "ice"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "FAQ", "blocks": [ { "type": "question" }, { "type": "question" } ] }
+  ]
+}
+{% endschema %}

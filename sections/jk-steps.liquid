@@ -1,0 +1,90 @@
+{%- comment -%}
+  How it works (audit UX-05, 2026-11-15): Quote > Site visit > Seasonal plan.
+  SHIPS HIDDEN ("Show section" off) until the client approves the process and supplies
+  what the audit asked for (response window after a snowfall, trigger depth, per-push vs
+  seasonal options): docs/OPEN-ITEMS.md #26. The three default steps reuse the client's
+  own FAQ sentences word for word; the step titles follow the audit.
+  Motion (§6.4): ambient = mesh drift + the step numbers' slow frost pulse in turn;
+  entrance = heading plow-sweeps, the connecting rail draws left to right, steps rise
+  on a 120ms stagger; hover = the step card lifts and its blade line sweeps.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign steps = section.blocks | where: 'type', 'step'
+-%}
+{%- if s.show_section and steps.size > 0 -%}
+{{ 'jk-section-steps.css' | asset_url | stylesheet_tag }}
+<section
+  class="jk-section jk-steps jk-surface--{{ s.surface | default: 'ice' }}"
+  id="{{ s.anchor | default: 'how-it-works' }}"
+  data-jk-section="steps"
+  data-ambient
+  aria-labelledby="{{ section.id }}-heading"
+>
+  {%- render 'jk-ambient', variant: 'mesh' -%}
+  <div class="jk-container">
+    <div class="jk-steps__head">
+      {%- if s.eyebrow != blank -%}
+        <p class="jk-eyebrow" data-reveal="rise">{{ s.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 id="{{ section.id }}-heading" data-reveal="plow">{{ s.heading | escape }}</h2>
+      {%- if s.intro != blank -%}
+        <div class="jk-lead jk-steps__intro" data-reveal="rise">{{ s.intro }}</div>
+      {%- endif -%}
+    </div>
+
+    <div class="jk-steps__track" style="--steps-n: {{ steps.size }};">
+      <span class="jk-steps__rail" data-reveal="line" aria-hidden="true"></span>
+      <ol class="jk-steps__list" role="list" data-stagger="120">
+        {%- for block in steps -%}
+          <li class="jk-steps__item" data-reveal="rise" style="--step-i: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
+            <span class="jk-steps__num" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+            <h3 class="jk-steps__title"><span class="jk-visually-hidden">{{ 'steps.step' | t: number: forloop.index }}: </span>{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}
+              <div class="jk-steps__text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "How it works",
+  "tag": "div",
+  "class": "jk-shopify-steps",
+  "enabled_on": { "templates": ["index", "page"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "checkbox", "id": "show_section", "label": "Show section", "default": false },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "Background",
+      "options": [
+        { "value": "ice", "label": "Ice" },
+        { "value": "white", "label": "White" }
+      ],
+      "default": "ice"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Small label above the heading" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How It Works" },
+    { "type": "richtext", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "how-it-works" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "richtext", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "How it works" } ]
+}
+{% endschema %}

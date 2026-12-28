@@ -1,0 +1,268 @@
+{%- comment -%}
+  Header, mobile drawer and sticky mobile action bar (spec §8, motion §6.4).
+  - Nav links come from this section's link blocks (defaults, audit UX-07 2026-11-15: Acreage, Commercial,
+    Service Area, FAQ, Contact, all top level; the logo is the way home), or
+    from a Shopify menu when one is chosen in "Menu". A fresh store's default menu
+    (Home / Catalog / Contact) is never used by accident.
+  - Phone, email, Facebook come from Theme settings > Business info; each hides when empty.
+  - Behaviour (scroll states, drawer, sticky bar) lives in assets/jk-ui.js as web
+    components; motion is CSS in jk-section-header.css.
+{%- endcomment -%}
+{{ 'jk-section-header.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign quote_label = settings.quote_label | default: 'Get a Quote'
+  assign quote_href = settings.quote_anchor | default: '#quote'
+  assign has_phone = false
+  if settings.phone_tel != blank and settings.phone_display != blank
+    assign has_phone = true
+  endif
+  assign phone_short = settings.phone_display_short | default: settings.phone_display
+
+  assign links_source = 'blocks'
+  if section.settings.menu != blank and section.settings.menu.links.size > 0
+    assign links_source = 'menu'
+  endif
+-%}
+
+{%- comment -%}
+  A link can carry a short list under it (operator 2026-11-14: Home holds Service Area and
+  FAQ). From a Shopify menu: the link's child links. From blocks: every link set to "Show
+  under the link before it" joins the dropdown of the nearest top link above it. Desktop:
+  a caret button (aria-expanded) opens the list; mouse hover opens it too. Drawer: the
+  list is always shown, indented under its parent.
+{%- endcomment -%}
+{%- capture nav_caret -%}<button class="jk-nav__toggle" type="button" aria-expanded="false" data-nav-toggle><span class="jk-visually-hidden">{{ 'header.submenu' | t: title: '@@' }}</span><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-caret-right"/></svg></button>{%- endcapture -%}
+{%- capture nav_links -%}
+  {%- if links_source == 'menu' -%}
+    {%- for link in section.settings.menu.links -%}
+      <li class="jk-nav__item{% if link.links.size > 0 %} jk-nav__item--has-sub{% endif %}" style="--i: {{ forloop.index0 }}">
+        <a class="jk-nav__link jk-link-wipe" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        {%- if link.links.size > 0 -%}
+          {{ nav_caret | replace: '@@', link.title }}
+          <ul class="jk-nav__sub" role="list">
+            {%- for child in link.links -%}
+              <li><a class="jk-nav__sublink" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  {%- else -%}
+    {%- liquid
+      comment
+        Pass 1: which top links have nested links after them (comma list of block ids).
+      endcomment
+      assign parents = ','
+      assign last_top = ''
+      for block in section.blocks
+        if block.type != 'link' or block.settings.label == blank
+          continue
+        endif
+        if block.settings.nested and last_top != ''
+          assign parents = parents | append: last_top | append: ','
+        else
+          assign last_top = block.id
+        endif
+      endfor
+      assign top_i = 0
+      assign seen_top = false
+    -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'link' and block.settings.label != blank -%}
+        {%- assign is_top = true -%}
+        {%- if block.settings.nested and seen_top -%}{%- assign is_top = false -%}{%- endif -%}
+        {%- if is_top -%}
+          {%- assign seen_top = true -%}
+          {%- assign link_url = block.settings.url | default: '/' -%}
+          {%- assign key = ',' | append: block.id | append: ',' -%}
+          <li class="jk-nav__item{% if parents contains key %} jk-nav__item--has-sub{% endif %}" style="--i: {{ top_i }}" {{ block.shopify_attributes }}>
+            <a class="jk-nav__link jk-link-wipe" href="{{ link_url }}"{% if link_url == request.path %} aria-current="page"{% endif %}>{{ block.settings.label | escape }}</a>
+            {%- if parents contains key -%}
+              {{ nav_caret | replace: '@@', block.settings.label }}
+              <ul class="jk-nav__sub" role="list">
+                {%- assign in_run = false -%}
+                {%- for child in section.blocks -%}
+                  {%- if child.type != 'link' or child.settings.label == blank -%}{%- continue -%}{%- endif -%}
+                  {%- if child.id == block.id -%}
+                    {%- assign in_run = true -%}
+                  {%- elsif in_run and child.settings.nested -%}
+                    <li {{ child.shopify_attributes }}><a class="jk-nav__sublink" href="{{ child.settings.url | default: '/' }}">{{ child.settings.label | escape }}</a></li>
+                  {%- else -%}
+                    {%- assign in_run = false -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+          {%- assign top_i = top_i | plus: 1 -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+<jk-header class="jk-headwrap" data-header>
+  {%- liquid
+    # Empty-state QA: no list without contacts, and no strip at all when it would be empty.
+    assign has_contacts = false
+    if has_phone or settings.email != blank or settings.facebook_url != blank
+      assign has_contacts = true
+    endif
+  -%}
+  {%- if section.settings.show_utility and has_contacts or section.settings.show_utility and section.settings.utility_text != blank -%}
+    <div class="jk-utility jk-surface--night">
+      <div class="jk-container jk-utility__inner">
+        {%- if section.settings.utility_text != blank -%}
+          <p class="jk-utility__text">{{ section.settings.utility_text | escape }}</p>
+        {%- endif -%}
+        {%- if has_contacts -%}
+        <ul class="jk-utility__list" role="list">
+          {%- if has_phone -%}
+            <li><a class="jk-utility__link" href="tel:{{ settings.phone_tel }}"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>{{ settings.phone_display | escape }}</a></li>
+          {%- endif -%}
+          {%- if settings.email != blank -%}
+            <li><a class="jk-utility__link" href="mailto:{{ settings.email }}"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-envelope"/></svg>{{ settings.email | escape }}</a></li>
+          {%- endif -%}
+          {%- if settings.facebook_url != blank -%}
+            <li><a class="jk-utility__link jk-utility__link--icon" href="{{ settings.facebook_url }}" target="_blank" rel="noopener" aria-label="{{ 'general.facebook' | t }} ({{ 'general.opens_new_window' | t }})"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-facebook-logo"/></svg></a></li>
+          {%- endif -%}
+        </ul>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <header class="jk-header">
+    <div class="jk-container jk-header__bar">
+      {%- render 'jk-logo', href: routes.root_url, eager: true, tone: 'auto', class: 'jk-header__logo jk-breathe', sizes: '(min-width: 990px) 100px, 88px' -%}
+
+      <nav class="jk-header__nav" aria-label="{{ 'header.nav_label' | t }}">
+        <ul class="jk-nav" role="list">{{ nav_links }}</ul>
+      </nav>
+
+      <div class="jk-header__actions">
+        {%- if has_phone -%}
+          <a class="jk-header__phone jk-link-wipe" href="tel:{{ settings.phone_tel }}" aria-label="{{ 'general.call_aria' | t: phone: settings.phone_display }}">
+            <svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>
+            <span>{{ phone_short | escape }}</span>
+          </a>
+        {%- endif -%}
+        <a class="jk-btn jk-btn--primary jk-header__quote" href="{{ quote_href }}">{{ quote_label | escape }}</a>
+        <button
+          class="jk-burger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="jk-drawer"
+          data-drawer-toggle
+        >
+          <span class="jk-visually-hidden" data-label-open>{{ 'header.menu_open' | t }}</span>
+          <span class="jk-visually-hidden" data-label-close hidden>{{ 'header.menu_close' | t }}</span>
+          <span class="jk-burger__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+</jk-header>
+
+<jk-drawer
+  id="jk-drawer"
+  class="jk-drawer jk-surface--night"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'header.drawer_label' | t }}"
+  data-drawer
+  inert
+>
+  {%- render 'jk-snowfall', count: 12, mobile: 12, layer: 'far', tone: 'night', seed: 41 -%}
+  <div class="jk-drawer__panel">
+    <div class="jk-drawer__top">
+      {%- render 'jk-logo', href: routes.root_url, tone: 'white', class: 'jk-drawer__logo' -%}
+      <button class="jk-drawer__close" type="button" data-drawer-close>
+        <span class="jk-visually-hidden">{{ 'header.menu_close' | t }}</span>
+        <svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <nav class="jk-drawer__nav" aria-label="{{ 'header.nav_label' | t }}">
+      <ul class="jk-drawer__list" role="list">{{ nav_links }}</ul>
+    </nav>
+    <div class="jk-drawer__foot">
+      {%- if settings.service_area_short != blank -%}
+        <p class="jk-drawer__area">{{ settings.service_area_short | escape }}</p>
+      {%- endif -%}
+      <div class="jk-drawer__actions">
+        <a class="jk-btn jk-btn--primary jk-btn--block" href="{{ quote_href }}" data-drawer-close>{{ quote_label | escape }}</a>
+        {%- if has_phone -%}
+          <a class="jk-btn jk-btn--ghost jk-btn--block" href="tel:{{ settings.phone_tel }}"><span class="jk-beacon-dot" aria-hidden="true"></span>{{ 'general.call' | t }} {{ phone_short | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</jk-drawer>
+
+{%- if section.settings.show_sticky_bar -%}
+  <jk-sticky-bar class="jk-sticky" role="region" aria-label="{{ 'header.sticky_label' | t }}">
+    {%- if has_phone -%}
+      <a class="jk-btn jk-btn--ghost jk-sticky__btn" href="tel:{{ settings.phone_tel }}"><span class="jk-beacon-dot" aria-hidden="true"></span>{{ 'general.call' | t }}</a>
+    {%- endif -%}
+    <a class="jk-btn jk-btn--primary jk-sticky__btn" href="{{ quote_href }}">{{ quote_label | escape }}</a>
+  </jk-sticky-bar>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "jk-shopify-header",
+  "enabled_on": { "groups": ["header"] },
+  "max_blocks": 7,
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu (optional)",
+      "info": "Leave empty to use the links added below. If you pick a menu, it replaces them."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_utility",
+      "label": "Show the top info strip on desktop",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "utility_text",
+      "label": "Top strip text",
+      "default": "Snow removal in Sherwood Park & Strathcona County"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sticky_bar",
+      "label": "Show the Call / Get a Quote bar on phones",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "text", "id": "url", "label": "Link", "info": "A page path such as /pages/acreage-snow-removal, or /#faq for a home-page section." },
+        { "type": "checkbox", "id": "nested", "label": "Show under the link before it", "info": "Lists this link in a small dropdown under the nearest main link above it.", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header",
+      "blocks": [
+        { "type": "link", "settings": { "label": "Acreage", "url": "/pages/acreage-snow-removal" } },
+        { "type": "link", "settings": { "label": "Commercial", "url": "/pages/business-snow-removal" } },
+        { "type": "link", "settings": { "label": "Service Area", "url": "/#service-area" } },
+        { "type": "link", "settings": { "label": "FAQ", "url": "/#faq" } },
+        { "type": "link", "settings": { "label": "Contact", "url": "/pages/contact" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

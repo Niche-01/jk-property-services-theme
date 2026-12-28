@@ -1,0 +1,73 @@
+{%- comment -%}
+  CSS-only snowfall (spec §6.5). Decorative: aria-hidden, pointer-events none.
+
+  Params
+    count    total flakes on desktop (default 40)
+    mobile   flakes kept on phones / low-power devices (default 14); the rest carry
+             jk-snow__flake--extra and are hidden there by jk-section CSS + html.jk-lite
+    layer    'far' (small, slow) | 'near' (larger, faster, slightly blurred)
+    tone     'night' (white) | 'day' (frost, lower opacity)
+    sparkle  number of flakes that catch the light (day scenes), default 0
+    crystals every Nth flake is a six-armed snowflake crystal instead of a dot (default 3,
+             i.e. one in three; 0 = dots only). Operator 2026-11-15.
+    seed     any integer, so two snowfalls on one page do not fall in step
+
+  Liquid has no random(), so each flake's values come from a small linear congruential
+  generator (a = (a * 9301 + 49297) mod 233280), seeded per instance. Deterministic,
+  which also keeps the markup stable between renders (no CLS, cache-friendly).
+  Under reduced motion the flakes sit still at --y as a light dusting (jk-motion.css).
+{%- endcomment -%}
+{%- liquid
+  assign count = count | default: 40
+  assign mobile = mobile | default: 14
+  assign layer = layer | default: 'far'
+  assign tone = tone | default: 'night'
+  assign sparkle = sparkle | default: 0
+  assign crystals = crystals | default: 3
+  assign seed = seed | default: 1
+  assign a = seed | times: 7919 | modulo: 233280
+-%}
+<div class="jk-snow jk-snow--{{ tone }} jk-snow--{{ layer }}" aria-hidden="true">
+  {%- for i in (1..count) -%}
+    {%- liquid
+      assign a = a | times: 9301 | plus: 49297 | modulo: 233280
+      assign x = a | times: 1000 | divided_by: 233280 | divided_by: 10.0
+      assign a = a | times: 9301 | plus: 49297 | modulo: 233280
+      assign y = a | times: 100 | divided_by: 233280
+      assign a = a | times: 9301 | plus: 49297 | modulo: 233280
+      assign r_size = a | times: 100 | divided_by: 233280
+      assign a = a | times: 9301 | plus: 49297 | modulo: 233280
+      assign r_dur = a | times: 100 | divided_by: 233280
+      assign a = a | times: 9301 | plus: 49297 | modulo: 233280
+      assign delay = a | times: 220 | divided_by: 233280 | divided_by: 10.0
+      assign a = a | times: 9301 | plus: 49297 | modulo: 233280
+      assign drift = a | times: 81 | divided_by: 233280 | minus: 40
+      assign a = a | times: 9301 | plus: 49297 | modulo: 233280
+      assign r_o = a | times: 100 | divided_by: 233280
+
+      if layer == 'near'
+        assign size = r_size | times: 3 | divided_by: 100.0 | plus: 4
+        assign dur = r_dur | times: 6 | divided_by: 100.0 | plus: 8
+        assign o = r_o | times: 3 | divided_by: 1000.0 | plus: 0.6
+      else
+        assign size = r_size | times: 3 | divided_by: 100.0 | plus: 2
+        assign dur = r_dur | times: 11 | divided_by: 100.0 | plus: 11
+        assign o = r_o | times: 4 | divided_by: 1000.0 | plus: 0.35
+      endif
+
+      assign cls = 'jk-snow__flake'
+      if i > mobile
+        assign cls = cls | append: ' jk-snow__flake--extra'
+      endif
+      if i <= sparkle
+        assign cls = cls | append: ' jk-snow__flake--sparkle'
+      elsif crystals > 0
+        assign crystal_slot = i | modulo: crystals
+        if crystal_slot == 1
+          assign cls = cls | append: ' jk-snow__flake--crystal'
+        endif
+      endif
+    -%}
+    <span class="{{ cls }}" style="--x:{{ x }}%;--y:{{ y }}%;--size:{{ size | round: 1 }}px;--dur:{{ dur | round: 1 }}s;--delay:-{{ delay }}s;--drift:{{ drift }}px;--o:{{ o | round: 2 }}"></span>
+  {%- endfor -%}
+</div>

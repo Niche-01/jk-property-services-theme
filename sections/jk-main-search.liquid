@@ -1,0 +1,74 @@
+{%- comment -%}
+  Search (spec §7): simple, styled, lightly animated. A lead-gen site sells nothing, so
+  results are pages (and anything else Shopify indexes). Light hero with the field; result
+  rows rise on a stagger; the empty state points to the quote form. Works without JS
+  (a plain GET form).
+{%- endcomment -%}
+{{ 'jk-section-main-page.css' | asset_url | stylesheet_tag }}
+{{ 'jk-section-search.css' | asset_url | stylesheet_tag }}
+
+<section class="jk-page-hero jk-surface--ice" data-ambient aria-labelledby="{{ section.id }}-title">
+  {%- render 'jk-ambient', variant: 'mesh' -%}
+  {%- render 'jk-snowfall', count: 16, mobile: 8, layer: 'far', tone: 'day', seed: 71 -%}
+  <div class="jk-container jk-page-hero__inner">
+    <div class="jk-page-hero__title-wrap" data-frost-sheet>
+      <h1 class="jk-page-hero__title" id="{{ section.id }}-title">
+        {%- if search.performed and search.terms != blank -%}
+          {{ 'search.results_for' | t: terms: search.terms | escape }}
+        {%- else -%}
+          {{ 'search.title' | t }}
+        {%- endif -%}
+      </h1>
+    </div>
+    <script>window.jkFitFrost&&window.jkFitFrost(document.currentScript.previousElementSibling);</script>
+    <form class="jk-search" action="{{ routes.search_url }}" method="get" role="search" data-reveal="rise">
+      <label class="jk-visually-hidden" for="{{ section.id }}-q">{{ 'search.label' | t }}</label>
+      <svg class="jk-icon jk-search__icon" aria-hidden="true" focusable="false"><use href="#i-magnifying-glass"/></svg>
+      <input class="jk-search__input" type="search" id="{{ section.id }}-q" name="q" value="{{ search.terms | escape }}" autocomplete="off" placeholder="{{ 'search.label' | t }}">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button class="jk-btn jk-btn--ghost jk-search__submit" type="submit">{{ 'search.submit' | t }}</button>
+    </form>
+  </div>
+</section>
+
+{%- if search.performed -%}
+  <section class="jk-section jk-surface--white jk-results" aria-label="{{ 'search.title' | t }}">
+    <div class="jk-container">
+      {%- paginate search.results by 12 -%}
+        {%- if search.results_count > 0 -%}
+          <p class="jk-results__count" role="status">{{ 'search.results_count' | t: count: search.results_count }}</p>
+          <ul class="jk-results__list" role="list" data-stagger="70">
+            {%- for item in search.results -%}
+              <li class="jk-results__item" data-reveal="rise">
+                <a class="jk-results__link" href="{{ item.url }}">
+                  <span class="jk-results__title">{{ item.title | escape }}</span>
+                  {%- assign excerpt = item.content | strip_html | strip | truncatewords: 28 -%}
+                  {%- if excerpt != blank -%}<span class="jk-results__excerpt">{{ excerpt }}</span>{%- endif -%}
+                  <svg class="jk-icon jk-results__arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+          {%- if paginate.pages > 1 -%}
+            <nav class="jk-results__pages" aria-label="{{ 'search.pagination' | t }}">{{ paginate | default_pagination }}</nav>
+          {%- endif -%}
+        {%- else -%}
+          <div class="jk-results__empty" role="status" data-reveal="rise">
+            <p class="jk-lead">{{ 'search.no_results' | t: terms: search.terms | escape }}</p>
+            <a class="jk-btn jk-btn--primary" href="{{ routes.root_url }}{{ settings.quote_anchor | default: '#quote' }}">{{ settings.quote_label | default: 'Get a Quote' | escape }}</a>
+          </div>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "div",
+  "class": "jk-shopify-search",
+  "enabled_on": { "templates": ["search"] },
+  "settings": []
+}
+{% endschema %}

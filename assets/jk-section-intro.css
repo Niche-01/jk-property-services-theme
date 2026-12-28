@@ -1,0 +1,59 @@
+/* Intro: text left, cropped photo right on desktop; text only on phones. */
+
+/* Operator 2026-11-14: the home intro felt adrift (160px padding, tall photo, short copy).
+   Tighter padding, a landscape photo and a larger lead so text and photo balance. */
+.jk-intro__grid { display: grid; gap: var(--sp-8); align-items: center; }
+.jk-intro__text { max-width: 62ch; }
+.jk-intro__heading { margin-bottom: var(--sp-4); }
+.jk-intro__rule {
+  width: min(160px, 40%);
+  height: 2px;
+  margin-bottom: var(--sp-4);
+  background: var(--jk-blue);
+}
+.jk-intro__copy { display: grid; gap: var(--sp-3); }
+.jk-intro__para p { max-width: 62ch; }
+.jk-intro__para--lead {
+  font-size: var(--fs-lead-xl);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--surface-heading);
+}
+
+/* Photo: hidden on phones (spec: text only on mobile), a tall crop on desktop. */
+.jk-intro__media { display: none; }
+@media (min-width: 990px) {
+  .jk-intro--with-image .jk-intro__grid { grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); column-gap: var(--grid-gap); }
+  .jk-intro--with-image .jk-intro__text { grid-column: 1 / 8; padding-inline-end: var(--sp-6); }
+  .jk-intro--with-image .jk-intro__media { grid-column: 8 / 13; }
+  .jk-intro__media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    max-height: 520px;
+    width: 100%;
+    box-shadow: var(--jk-shadow-light);
+  }
+  .jk-intro__photo { position: absolute; inset: 0; }
+  .jk-intro__photo picture, .jk-intro__img { display: block; width: 100%; height: 100%; }
+  .jk-intro__img { object-fit: cover; object-position: var(--kb-origin, 50% 50%); }
+  .jk-intro__media .jk-ambient { z-index: 1; }
+}
+/* On the grid the text block fills columns 1-7; the paragraphs keep their own 62ch measure. */
+@media (min-width: 990px) { .jk-intro--with-image .jk-intro__text { max-width: none; } }
+
+/* ------------------------------------------------- with the property panels (Home)
+   Operator 2026-11-14: the Acreages / Commercial stage sits in the intro instead of a
+   photo. Phones: text, then the stacked panel cards. Desktop: text cols 1-6, stage 7-12. */
+.jk-intro--with-panels .jk-intro__grid { gap: var(--sp-6); }
+.jk-intro__panels { min-width: 0; }
+@media (min-width: 990px) {
+  .jk-intro--with-panels .jk-intro__grid { grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); column-gap: var(--grid-gap); }
+  .jk-intro--with-panels .jk-intro__text { grid-column: 1 / 7; max-width: none; padding-inline-end: var(--sp-4); }
+  .jk-intro--with-panels .jk-intro__panels { grid-column: 7 / 13; }
+}
+
+/* Phones: centred (operator 2026-11-14; text-align for .jk-section is in jk-base.css). */
+@media (max-width: 767px) {
+  .jk-intro__text, .jk-intro__para p { margin-inline: auto; }
+  .jk-intro__rule { margin-inline: auto; }
+}

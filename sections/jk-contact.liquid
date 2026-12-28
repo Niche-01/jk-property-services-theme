@@ -1,0 +1,149 @@
+{%- comment -%}
+  Contact (audit UX-02, 2026-11-15): the /pages/contact page was only its title. This
+  section puts the quote form on the page itself, inline (not in the popup), beside the
+  ways to reach JK: call, email, service area, hours. Each detail comes from Theme
+  settings > Business info and hides when empty (CLAUDE.md rule 4).
+  - The section's id defaults to "quote", so every "Get a Quote" link on this page
+    (header, sticky bar) scrolls to the form instead of looking for a popup.
+  - Motion (§6.4): ambient = the rail's sky drift, snowfall and a slowly turning flake;
+    entrance = rail and form rise; hover = contact rows slide their arrow.
+  - The form is the shared snippet (jk-contact-form.liquid); <jk-quote-form> validates
+    inline and works without JavaScript.
+{%- endcomment -%}
+{{ 'jk-section-quote.css' | asset_url | stylesheet_tag }}
+{{ 'jk-section-contact.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign anchor = s.anchor | default: 'quote'
+  assign has_phone = false
+  if settings.phone_tel != blank and settings.phone_display != blank
+    assign has_phone = true
+  endif
+  assign heading = s.heading | default: settings.quote_label
+-%}
+
+<section
+  class="jk-section jk-contact jk-surface--{{ s.surface | default: 'ice' }}"
+  id="{{ anchor }}"
+  data-jk-section="contact"
+  data-ambient
+  aria-labelledby="{{ section.id }}-heading"
+>
+  {%- render 'jk-ambient', variant: 'mesh' -%}
+  <div class="jk-container">
+    <div class="jk-contact__panel">
+      <div class="jk-contact__rail jk-surface--night" data-reveal="rise">
+        <div class="jk-qm__sky" aria-hidden="true"></div>
+        {%- render 'jk-snowfall', count: 16, mobile: 8, layer: 'far', tone: 'night', seed: 61 -%}
+        <svg class="jk-contact__flake" aria-hidden="true" focusable="false"><use href="#i-snowflake"/></svg>
+
+        <div class="jk-contact__rail-in">
+          {%- if s.eyebrow != blank -%}
+            <p class="jk-eyebrow jk-contact__eyebrow">{{ s.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 class="jk-contact__title" id="{{ section.id }}-heading">{{ heading | escape }}</h2>
+          {%- if s.body != blank -%}
+            <div class="jk-contact__body jk-stack">{{ s.body }}</div>
+          {%- endif -%}
+
+          <ul class="jk-contact__list" role="list">
+            {%- if has_phone -%}
+              <li>
+                <a class="jk-contact__row" href="tel:{{ settings.phone_tel }}">
+                  <span class="jk-contact__icon jk-contact__icon--beacon" aria-hidden="true"><svg class="jk-icon" focusable="false"><use href="#i-phone"/></svg></span>
+                  <span class="jk-contact__text"><span class="jk-contact__label">{{ 'contact.call' | t }}</span><span class="jk-contact__value">{{ settings.phone_display | escape }}</span></span>
+                  <svg class="jk-icon jk-contact__arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+                </a>
+              </li>
+            {%- endif -%}
+            {%- if settings.email != blank -%}
+              <li>
+                <a class="jk-contact__row" href="mailto:{{ settings.email }}">
+                  <span class="jk-contact__icon" aria-hidden="true"><svg class="jk-icon" focusable="false"><use href="#i-envelope"/></svg></span>
+                  <span class="jk-contact__text"><span class="jk-contact__label">{{ 'contact.email' | t }}</span><span class="jk-contact__value">{{ settings.email | escape }}</span></span>
+                  <svg class="jk-icon jk-contact__arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+                </a>
+              </li>
+            {%- endif -%}
+            {%- if settings.service_area_short != blank -%}
+              <li>
+                <a class="jk-contact__row" href="{{ s.area_link | default: '/#service-area' }}">
+                  <span class="jk-contact__icon" aria-hidden="true"><svg class="jk-icon" focusable="false"><use href="#i-map-pin"/></svg></span>
+                  <span class="jk-contact__text"><span class="jk-contact__label">{{ 'contact.area' | t }}</span><span class="jk-contact__value">{{ settings.service_area_short | escape }}</span></span>
+                  <svg class="jk-icon jk-contact__arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+                </a>
+              </li>
+            {%- endif -%}
+            {%- if settings.hours != blank -%}
+              <li>
+                <p class="jk-contact__row jk-contact__row--static">
+                  <span class="jk-contact__icon" aria-hidden="true"><svg class="jk-icon" focusable="false"><use href="#i-clock"/></svg></span>
+                  <span class="jk-contact__text"><span class="jk-contact__label">{{ 'contact.hours' | t }}</span><span class="jk-contact__value">{{ settings.hours | escape }}</span></span>
+                </p>
+              </li>
+            {%- endif -%}
+          </ul>
+        </div>
+      </div>
+
+      <div class="jk-contact__form jk-surface--white" data-reveal="rise">
+        {%- if s.form_heading != blank -%}
+          <h3 class="jk-contact__form-title">{{ s.form_heading | escape }}</h3>
+        {%- endif -%}
+        {%- render 'jk-contact-form',
+          mode: s.form_mode,
+          service_acreage: s.service_acreage,
+          service_commercial: s.service_commercial,
+          label_acreage: s.label_acreage,
+          label_commercial: s.label_commercial,
+          form_id: 'jk-contact-form'
+        -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact and quote form",
+  "tag": "div",
+  "class": "jk-shopify-contact",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "info": "Keep 'quote' so the header's Get a Quote button scrolls to this form.", "default": "quote" },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "Background",
+      "options": [
+        { "value": "ice", "label": "Ice" },
+        { "value": "white", "label": "White" }
+      ],
+      "default": "ice"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Small label above the heading" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Empty: the quote button label from Theme settings." },
+    { "type": "richtext", "id": "body", "label": "Text" },
+    { "type": "text", "id": "area_link", "label": "Service area row links to", "default": "/#service-area" },
+    { "type": "header", "content": "Form" },
+    { "type": "text", "id": "form_heading", "label": "Form heading" },
+    {
+      "type": "select",
+      "id": "form_mode",
+      "label": "Quote type",
+      "options": [
+        { "value": "choose", "label": "Visitor chooses (acreage or commercial)" },
+        { "value": "acreage", "label": "Acreage only" },
+        { "value": "commercial", "label": "Commercial only" }
+      ],
+      "default": "choose"
+    },
+    { "type": "text", "id": "label_acreage", "label": "Option: acreage", "default": "Acreage / Residential" },
+    { "type": "text", "id": "label_commercial", "label": "Option: commercial", "default": "Commercial / Business" },
+    { "type": "text", "id": "service_acreage", "label": "Email subject line: acreage", "default": "Acreage / Residential snow removal quote" },
+    { "type": "text", "id": "service_commercial", "label": "Email subject line: commercial", "default": "Commercial / Business snow removal quote" }
+  ],
+  "presets": [ { "name": "Contact and quote form" } ]
+}
+{% endschema %}

@@ -1,0 +1,159 @@
+/* Hero: photo + Ken Burns + scrim + grain + snowfall, content bottom-left.
+   The h1 entrance is a frost sheet OVER painted text (LCP-safe), wiped away left to right
+   on --ease-plow like a blade clearing a windshield. */
+
+.jk-hero {
+  --surface-heading: var(--jk-white);
+  --surface-fg: var(--jk-frost);
+  --focus-color: var(--jk-frost);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  padding-block: calc(var(--header-h-mobile) + var(--sp-12)) var(--sp-12);
+  background: var(--jk-midnight);
+  color: var(--surface-fg);
+}
+.jk-hero--inner { min-height: min(88svh, 860px); }
+/* Tablets and small laptops (operator 2026-11-15): a full-height hero on a tall portrait
+   screen left a wide empty band between the header and the heading. Capped here so the
+   heading sits close under the header; phones and desktop unchanged. */
+@media (min-width: 767px) and (max-width: 1199px) {
+  .jk-hero { min-height: min(100svh, 680px); }
+  .jk-hero--inner { min-height: min(88svh, 620px); }
+}
+@media (min-width: 1024px) {
+  .jk-hero { padding-block: calc(48px + var(--header-h) + var(--sp-12)) var(--sp-16); }
+}
+
+/* ------------------------------------------------------------------ photo */
+.jk-hero__media {
+  position: absolute;
+  inset: -8% 0 -8% 0;          /* room for desktop parallax travel */
+  z-index: 0;
+}
+.jk-hero__photo { position: absolute; inset: 0; }
+.jk-hero__photo picture,
+.jk-hero__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.jk-hero__img { object-fit: cover; object-position: var(--kb-origin, 60% 45%); }
+
+/* Midnight scrim: heavy at the bottom-left where the text sits, light up top so the
+   sky reads. Two layers keep the text at 4.5:1+ on the brightest snow. */
+.jk-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--jk-scrim-soft) 0%, transparent 22%, transparent 38%, var(--jk-scrim-strong) 82%, rgba(var(--jk-midnight-rgb), 0.92) 100%),
+    linear-gradient(90deg, rgba(var(--jk-midnight-rgb), 0.62) 0%, rgba(var(--jk-midnight-rgb), 0.18) 55%, transparent 80%);
+}
+.jk-hero--day .jk-hero__scrim {
+  background:
+    linear-gradient(180deg, rgba(var(--jk-midnight-rgb), 0.35) 0%, transparent 24%, rgba(var(--jk-midnight-rgb), 0.35) 45%, var(--jk-scrim-strong) 82%, rgba(var(--jk-midnight-rgb), 0.92) 100%),
+    linear-gradient(90deg, rgba(var(--jk-midnight-rgb), 0.6) 0%, rgba(var(--jk-midnight-rgb), 0.15) 60%, transparent 85%);
+}
+.jk-hero .jk-ambient, .jk-hero .jk-snow { z-index: 1; }
+
+/* "Shifted right" (operator 2026-11-14, Acreage): on wide screens the photo starts at
+   --hero-shift and its left edge fades into the midnight behind it, so the truck sits in
+   the right half and the heading reads on a calm dark field. The mask only uses alpha.
+   Operator 2026-11-15: from 767px (was 1200px), so tablets and small laptops get the same
+   dark field; phones (766px and under) keep the centred heading over the full photo. */
+@media (min-width: 767px) {
+  .jk-hero--photo-right { --hero-shift: var(--hero-shift-set, 30%); }   /* section setting photo_shift */
+  .jk-hero--photo-right .jk-hero__photo {
+    left: var(--hero-shift);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--jk-midnight) 28%);
+    mask-image: linear-gradient(90deg, transparent 0, var(--jk-midnight) 28%);
+  }
+  .jk-hero--photo-right .jk-hero__img { object-position: var(--focal-wide, var(--kb-origin, 60% 45%)); }
+}
+
+/* ---------------------------------------------------------------- content */
+.jk-hero__content { position: relative; z-index: var(--z-raised); }
+.jk-hero__eyebrow { color: var(--jk-white); margin-bottom: var(--sp-3); }
+/* The wrapper hugs the heading so the frost sheet covers the words, not the whole row. */
+.jk-hero__title-wrap { position: relative; width: fit-content; max-width: 100%; }
+
+/* Measure in em of the heading's own size (ch here would use the body font). */
+/* Operator 2026-11-14: calmer on the eyes. One step smaller, weight 800 not 900, a
+   little air between letters and lines. Was 2.6-5.25rem (home) and 3-6.5rem (inner). */
+.jk-hero__title {
+  max-width: 18em;
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: var(--jk-white);
+}
+.jk-hero--inner .jk-hero__title { max-width: 12em; font-size: clamp(2.5rem, 5vw, 4.75rem); }
+.jk-hero__line--hl { display: block; color: var(--jk-frost); }
+
+.jk-hero__sub { margin-top: var(--sp-3); font-size: var(--fs-lead); max-width: 44ch; }
+.jk-hero__actions { margin-top: var(--sp-4); }   /* operator 2026-11-14: was sp-6 (48px), felt detached */
+.jk-hero .jk-btn--ghost { --btn-fg: var(--jk-white); background: rgba(var(--jk-midnight-rgb), 0.25); }
+.jk-hero .jk-beacon-dot { box-shadow: 0 0 14px 3px rgba(var(--jk-beacon-rgb), 0.55); }
+
+/* -------------------------------------------------------- frost sheet entrance
+   Only while motion is on. The text underneath is painted from the first frame. */
+html.jk-motion-on [data-frost-sheet]::after,
+html.jk-motion-on [data-frost-sheet]::before {
+  content: '';
+  position: absolute;
+  /* Edges pulled in to the painted text (--frost-trim / --frost-trim-l, jkFitFrost in theme.liquid). */
+  inset: -0.12em calc(var(--frost-trim, 0px) - 0.3em) -0.12em calc(var(--frost-trim-l, 0px) - 0.3em);
+  pointer-events: none;
+}
+html.jk-motion-on [data-frost-sheet]::after {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, rgba(var(--jk-frost-rgb), 0.16), rgba(var(--jk-frost-rgb), 0.28));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transform-origin: right center;
+  animation: jk-frost-clear calc(900ms * var(--motion-scale)) var(--ease-plow) 250ms both;
+}
+html.jk-motion-on [data-frost-sheet]::before {               /* spray riding the blade edge */
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(var(--jk-frost-rgb), 0.75) 0, rgba(var(--jk-frost-rgb), 0.25) 1.2rem, transparent 3rem);
+  filter: blur(4px);
+  animation: jk-frost-edge calc(900ms * var(--motion-scale)) var(--ease-plow) 250ms both;
+}
+@keyframes jk-frost-clear { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes jk-frost-edge {
+  0%   { transform: translate3d(0, 0, 0); opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translate3d(100%, 0, 0); opacity: 0; }
+}
+
+/* Phones: centred (operator 2026-11-14; text-align for .jk-section is in jk-base.css).
+   Hero only: ends at 766px, because from 767px the hero uses the dark-left layout. */
+@media (max-width: 766px) {
+  /* Audit A11Y-02 / UX-06 (2026-11-15): on phones the heading sits over the busiest part of
+     the photo (headlights, falling snow). Every h1 line is white, and a third scrim layer
+     darkens the lower two thirds where the text and buttons sit. */
+  .jk-hero__line--hl { color: var(--jk-white); }
+  .jk-hero__scrim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 18%, rgba(var(--jk-midnight-rgb), 0.55) 45%, rgba(var(--jk-midnight-rgb), 0.7) 100%);
+  }
+  .jk-hero__sub { color: var(--jk-white); }
+  .jk-hero__content { text-align: center; }
+  .jk-hero__title { margin-inline: auto; }
+  .jk-hero__title-wrap { margin-inline: auto; }
+  .jk-hero__sub { margin-inline: auto; }
+}
+/* At exactly 767px the site-wide phone rules (jk-base.css) still centre button rows and
+   eyebrows; the hero is in its dark-left layout there, so keep its content left-aligned. */
+@media (min-width: 767px) {
+  .jk-hero .jk-btn-row { justify-content: flex-start; }
+  .jk-hero .jk-eyebrow { margin-inline: 0; }
+}

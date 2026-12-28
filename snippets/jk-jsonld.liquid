@@ -1,0 +1,124 @@
+{%- comment -%}
+  Sitewide LocalBusiness structured data (Specifications doc: LocalBusiness + Review).
+  - telephone / email / sameAs / openingHoursSpecification / priceRange only when their
+    settings are set (audit SEO-05, 2026-11-15; nothing is sent until the client supplies it).
+  - areaServed: Theme settings > Areas served, the same list as the chips and footer. Text
+    after a | is the search-engine name; a line ending in | is left out here.
+  - No address: none has been supplied (docs/OPEN-ITEMS.md #3).
+  - "@id" is stable so the Testimonials section can attach Review / AggregateRating to
+    the same business from its own block, only when that section is shown and has blocks.
+{%- endcomment -%}
+{%- liquid
+  assign biz_name = settings.business_name | default: shop.name
+  assign biz_id = shop.url | append: '/#business'
+  assign area_lines = settings.service_area_schema | newline_to_br | split: '<br />'
+  assign area_names = ''
+  for line in area_lines
+    if line contains '|'
+      assign place = line | split: '|' | last | strip
+      assign after_bar = line | split: '|' | size
+      if after_bar < 2
+        assign place = ''
+      endif
+    else
+      assign place = line | strip
+    endif
+    if place != blank
+      assign area_names = area_names | append: place | append: '§'
+    endif
+  endfor
+  assign areas = area_names | split: '§'
+
+  assign same_as = ''
+  if settings.google_business_url != blank
+    assign same_as = same_as | append: settings.google_business_url | append: '§'
+  endif
+  if settings.facebook_url != blank
+    assign same_as = same_as | append: settings.facebook_url | append: '§'
+  endif
+  assign same_as_list = same_as | split: '§'
+  assign hour_lines = settings.opening_hours_schema | newline_to_br | split: '<br />'
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": {{ biz_id | json }},
+  "name": {{ biz_name | json }},
+  "url": {{ shop.url | append: '/' | json }},
+  "logo": {{ 'jk-logo.png' | asset_url | prepend: 'https:' | json }},
+  "image": {{ 'jk-home-night-plow-1200.jpg' | asset_url | prepend: 'https:' | json }},
+  "description": {{ shop.description | default: settings.service_area_short | json }},
+  {%- if settings.phone_tel != blank %}
+  "telephone": {{ settings.phone_tel | json }},
+  {%- endif -%}
+  {%- if settings.email != blank %}
+  "email": {{ settings.email | json }},
+  {%- endif -%}
+  {%- if same_as != blank %}
+  "sameAs": [{%- for u in same_as_list -%}{%- if u != blank -%}{%- unless forloop.first %}, {% endunless -%}{{ u | json }}{%- endif -%}{%- endfor -%}],
+  {%- endif -%}
+  {%- if settings.price_range != blank %}
+  "priceRange": {{ settings.price_range | strip | json }},
+  {%- endif -%}
+  {%- if settings.opening_hours_schema != blank %}
+  "openingHoursSpecification": [
+    {%- assign first_hours = true -%}
+    {%- for line in hour_lines -%}
+      {%- assign parts = line | split: '|' -%}
+      {%- if parts.size == 3 -%}
+        {%- assign day_list = parts[0] | split: ',' -%}
+        {%- unless first_hours %},{% endunless -%}
+        {%- assign first_hours = false %}
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [{%- for d in day_list -%}{%- unless forloop.first %}, {% endunless -%}{{ d | strip | json }}{%- endfor -%}],
+      "opens": {{ parts[1] | strip | json }},
+      "closes": {{ parts[2] | strip | json }}
+    }
+      {%- endif -%}
+    {%- endfor %}
+  ],
+  {%- endif %}
+  "areaServed": [
+    {%- for place in areas -%}
+      {%- if place != blank -%}
+        {%- unless forloop.first %},{% endunless %}
+        { "@type": "Place", "name": {{ place | json }} }
+      {%- endif -%}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- comment -%}
+  Service structured data on the two service pages (spec §10), provided by the business above.
+{%- endcomment -%}
+{%- if template.name == 'page' and template.suffix == 'acreage' or template.suffix == 'commercial' -%}
+  {%- liquid
+    if template.suffix == 'acreage'
+      assign service_type = 'Acreage snow removal'
+    else
+      assign service_type = 'Business snow removal'
+    endif
+  -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": {{ page.title | default: service_type | json }},
+    "serviceType": {{ service_type | json }},
+    "description": {{ page_description | default: settings.service_area_short | json }},
+    "url": {{ canonical_url | json }},
+    "provider": { "@id": {{ biz_id | json }} },
+    "areaServed": [
+      {%- for area in areas -%}
+        {%- assign place = area | strip -%}
+        {%- if place != blank -%}
+          {%- unless forloop.first %},{% endunless %}
+          { "@type": "Place", "name": {{ place | json }} }
+        {%- endif -%}
+      {%- endfor %}
+    ]
+  }
+  </script>
+{%- endif -%}

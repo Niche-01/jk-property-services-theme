@@ -1,0 +1,6 @@
+{%- comment -%}
+  Ambient background layer. Decorative, behind content (jk-motion.css).
+  Params: variant 'mesh' (light sections) | 'grain' (over photos).
+  Snowfall for dark sections is its own snippet: jk-snowfall.
+{%- endcomment -%}
+<div class="jk-ambient jk-ambient--{{ variant | default: 'mesh' }}" aria-hidden="true"></div>

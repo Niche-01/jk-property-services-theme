@@ -1,0 +1,53 @@
+{%- comment -%}
+  Generic page (spec §7): any page without its own template, e.g. a future service page's
+  text or an "About" page. Small light hero (no photo, mesh drift) with the page title,
+  then the page's rich text at reading width. The h1 is painted from the first frame
+  (frost-sheet entrance, same as the photo heroes).
+{%- endcomment -%}
+{{ 'jk-section-main-page.css' | asset_url | stylesheet_tag }}
+
+<section class="jk-page-hero jk-surface--ice{% if section.settings.align == 'center' %} jk-page-hero--center{% endif %}" data-ambient aria-labelledby="{{ section.id }}-title">
+  {%- render 'jk-ambient', variant: 'mesh' -%}
+  {%- render 'jk-snowfall', count: 16, mobile: 8, layer: 'far', tone: 'day', seed: 53 -%}
+  <div class="jk-container jk-page-hero__inner">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="jk-eyebrow" data-reveal="rise">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    <div class="jk-page-hero__title-wrap" data-frost-sheet>
+      <h1 class="jk-page-hero__title" id="{{ section.id }}-title">{{ page.title | escape }}</h1>
+    </div>
+    <script>window.jkFitFrost&&window.jkFitFrost(document.currentScript.previousElementSibling);</script>
+    <div class="jk-page-hero__rule" data-reveal="line" aria-hidden="true"></div>
+  </div>
+</section>
+
+{%- if page.content != blank -%}
+  <section class="jk-section jk-surface--white jk-page" aria-label="{{ page.title | escape }}">
+    <div class="jk-container">
+      <div class="jk-rte jk-page__body" data-reveal="rise">{{ page.content }}</div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Page content",
+  "tag": "div",
+  "class": "jk-shopify-main-page",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small label above the title" },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Title alignment on wider screens",
+      "info": "Phones always centre it.",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Centre" }
+      ],
+      "default": "left"
+    }
+  ]
+}
+{% endschema %}

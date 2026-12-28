@@ -1,0 +1,417 @@
+/* JK Property Services — motion primitives (CSS half). Metaphor: CLEARING.
+   jk-motion.js only toggles classes and custom properties; every keyframe lives here
+   (shared primitives) or in a section stylesheet (that section's own loops).
+
+   Safety contract (CLAUDE.md rules 7–9):
+   - Hidden-before-reveal states are scoped to html.jk-motion-on. The inline <head> script
+     sets it only when JS runs AND prefers-reduced-motion is off, and removes it again if
+     jk-motion.js has not booted within 3s. A JS failure is never a blank page.
+   - Every element's resting state (no animation applied) is its final, visible state, so
+     reduced motion simply removes all animation and transition.
+   - Only transform and opacity animate, plus clip-path for the plow sweep (§6.1). */
+
+/* ------------------------------------------------------------- Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* Durations scale down on mobile / low power (jk-motion.js sets --motion-scale: 0.8). */
+:root {
+  --t-fast: calc(var(--dur-fast) * var(--motion-scale));
+  --t-base: calc(var(--dur-base) * var(--motion-scale));
+  --t-slow: calc(var(--dur-slow) * var(--motion-scale));
+  --t-plow: calc(var(--dur-plow) * var(--motion-scale));
+}
+
+/* ========================================================== REVEALS (triggered)
+   Once an entrance has finished, jk-motion.js adds .is-done: the reveal's slow, staggered
+   transition stops applying so hover states respond at their own speed, with no delay.
+   data-reveal="rise|fade|plow|scale|line" on an element; .is-in is added once by
+   jk-motion.js when it enters the viewport. --reveal-delay is set for staggered
+   children of [data-stagger]. */
+html.jk-motion-on [data-reveal]:not(.is-done) {
+  transition-delay: var(--reveal-delay, 0ms);
+  transition-timing-function: var(--ease-lux);
+}
+
+html.jk-motion-on [data-reveal='rise']:not(.is-in) { opacity: 0; transform: translate3d(0, 28px, 0); }
+html.jk-motion-on [data-reveal='rise']:not(.is-done) { transition-property: opacity, transform; transition-duration: var(--t-slow); }
+
+html.jk-motion-on [data-reveal='fade']:not(.is-in) { opacity: 0; }
+html.jk-motion-on [data-reveal='fade']:not(.is-done) { transition-property: opacity; transition-duration: var(--t-slow); }
+
+html.jk-motion-on [data-reveal='scale']:not(.is-in) { opacity: 0; transform: scale(0.94); }
+html.jk-motion-on [data-reveal='scale']:not(.is-done) { transition-property: opacity, transform; transition-duration: var(--t-slow); }
+
+html.jk-motion-on [data-reveal='line']:not(.is-in) { transform: scaleX(0); }
+html.jk-motion-on [data-reveal='line'] { transform-origin: left center; }
+html.jk-motion-on [data-reveal='line']:not(.is-done) { transition-property: transform; transition-duration: var(--t-plow); transition-timing-function: var(--ease-plow); }
+
+/* Plow sweep: content uncovered left to right, a soft frost "spray" riding the wipe front.
+   The spray is a full-width pseudo whose right edge carries the glow, translated from
+   -100% to 0 so that edge tracks the clip edge exactly, then faded out. */
+[data-reveal='plow'] { position: relative; }
+html.jk-motion-on [data-reveal='plow'] {
+  transition-property: clip-path;
+  transition-duration: var(--t-plow);
+  transition-timing-function: var(--ease-plow);
+}
+html.jk-motion-on [data-reveal='plow']:not(.is-in) { clip-path: inset(0 100% 0 0); }
+html.jk-motion-on [data-reveal='plow'].is-in { clip-path: inset(0 0 0 0); }
+html.jk-motion-on [data-reveal='plow']::after {
+  content: '';
+  position: absolute;
+  inset: -0.15em 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(100% - 3.5rem), rgba(var(--jk-frost-rgb), 0.55) calc(100% - 0.6rem), transparent);
+  filter: blur(6px);
+  opacity: 0;
+  transform: translate3d(-100%, 0, 0);
+}
+html.jk-motion-on [data-reveal='plow'].is-in::after {
+  animation: jk-spray var(--t-plow) var(--ease-plow) var(--reveal-delay, 0ms) both;
+}
+@keyframes jk-spray {
+  0%   { transform: translate3d(-100%, 0, 0); opacity: 0; }
+  12%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translate3d(0, 0, 0); opacity: 0; }
+}
+
+/* Word-by-word heading: words rise 0.4em and fade in while a light frost blur clears.
+   jk-motion.js wraps words in .jk-split__word with --wi (word index). */
+.jk-split__word { display: inline-block; white-space: pre; }
+html.jk-motion-on [data-split] .jk-split__word {
+  transition: opacity var(--t-slow) var(--ease-lux), transform var(--t-slow) var(--ease-lux), filter var(--t-slow) var(--ease-lux);
+  transition-delay: calc(var(--reveal-delay, 0ms) + var(--wi, 0) * var(--word-stagger));
+}
+html.jk-motion-on [data-split]:not(.is-in) .jk-split__word { opacity: 0; transform: translate3d(0, 0.4em, 0); filter: blur(6px); }
+
+/* Icon stroke draw on entry: the outline is stroked along its length, then the fill lands.
+   Paths carry pathLength="1" (dev/build-icons.mjs), so no measuring is needed. */
+html.jk-motion-on [data-draw] .jk-line {
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset var(--t-plow) var(--ease-plow), fill-opacity var(--t-base) var(--ease-lux);
+  transition-delay: var(--reveal-delay, 0ms), calc(var(--reveal-delay, 0ms) + var(--t-plow) * 0.7);
+}
+html.jk-motion-on [data-draw]:not(.is-in) .jk-line { stroke-dashoffset: 1; fill-opacity: 0; }
+
+/* ========================================================== AMBIENT (live)
+   Snippet jk-ambient renders .jk-ambient.jk-ambient--mesh | --grain. Always behind
+   content: position absolute, pointer-events none, z-index 0. */
+.jk-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-ambient);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* mesh: two frost/blue blobs drifting on independent 20s / 28s loops (light sections). */
+.jk-ambient--mesh::before,
+.jk-ambient--mesh::after {
+  content: '';
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+.jk-ambient--mesh::before {
+  top: -25vmax;
+  left: -15vmax;
+  background: radial-gradient(closest-side, rgba(var(--jk-frost-rgb), 0.75), transparent);
+  animation: jk-drift-a var(--dur-ambient-mesh-a) var(--ease-soft) infinite alternate;
+}
+.jk-ambient--mesh::after {
+  bottom: -30vmax;
+  right: -20vmax;
+  background: radial-gradient(closest-side, rgba(var(--jk-blue-rgb), 0.07), transparent);
+  animation: jk-drift-b var(--dur-ambient-mesh-b) var(--ease-soft) infinite alternate;
+}
+/* On a night surface the blobs are a brand-blue glow and a faint frost, never a bright sheet. */
+.jk-surface--night .jk-ambient--mesh::before { background: radial-gradient(closest-side, rgba(var(--jk-blue-rgb), 0.95), transparent); }
+.jk-surface--night .jk-ambient--mesh::after { background: radial-gradient(closest-side, rgba(var(--jk-frost-rgb), 0.06), transparent); }
+@keyframes jk-drift-a { to { transform: translate3d(12vmax, 8vmax, 0) scale(1.08); } }
+@keyframes jk-drift-b { to { transform: translate3d(-10vmax, -6vmax, 0) scale(0.94); } }
+
+/* grain: fine moving noise over photos, plus a very slow diagonal sheen.
+   The noise is an inline SVG turbulence with no colour of its own. */
+.jk-ambient--grain::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: jk-grain 1.2s steps(6) infinite;
+}
+.jk-ambient--grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(var(--jk-frost-rgb), 0.06) 50%, transparent 65%);
+  transform: translate3d(-60%, 0, 0);
+  animation: jk-sheen 18s var(--ease-soft) infinite alternate;
+}
+@keyframes jk-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4%, 3%, 0); }
+  40% { transform: translate3d(3%, -5%, 0); }
+  60% { transform: translate3d(-6%, -2%, 0); }
+  80% { transform: translate3d(5%, 4%, 0); }
+  100% { transform: translate3d(-2%, 6%, 0); }
+}
+@keyframes jk-sheen { to { transform: translate3d(60%, 0, 0); } }
+
+/* snowfall: CSS only. Each flake is a <span> with --x --size --dur --delay --drift --o
+   written by snippets/jk-snowfall.liquid. The fall runs on `transform`, the sway on the
+   independent `translate` property, so the two compose on the compositor.
+   Falls the full height of its section using container query units (cqh). */
+.jk-snow {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-ambient);
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+.jk-snow__flake {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--jk-white);
+  opacity: var(--o, 0.8);
+  animation:
+    jk-fall var(--dur) linear var(--delay) infinite,
+    jk-sway calc(var(--dur) / 3) var(--ease-soft) var(--delay) infinite alternate;
+}
+/* Layer hints only where snow is actually falling: a paused (off-screen) snowfall must not
+   hold ~170 compositor layers (spec §6.2: will-change only while animating). */
+.jk-snow:not(.is-paused) .jk-snow__flake { will-change: transform; }
+.jk-snow--day .jk-snow__flake {
+  background: var(--jk-frost);
+  opacity: calc(var(--o, 0.8) * 0.7);
+  /* Day snow drifts down slower than the night storm (spec §6.4, Acreage hero). */
+  animation-duration: calc(var(--dur) * 1.4), calc(var(--dur) / 3 * 1.4);
+}
+.jk-snow--near .jk-snow__flake { filter: blur(1px); }
+
+/* Crystals (operator 2026-11-15): about one flake in three (snippet param `crystals`) is a
+   six-armed snowflake instead of a dot, larger, turning slowly as it falls. Operator
+   2026-11-15: crystals fall STRAIGHT DOWN (no sideways sway) and a little more slowly than the
+   dots (1.25x their own duration, so each still has its own pace), with a gentle tumble; it reads
+   as large flakes drifting down through finer snow. The shape is a CSS mask, so the colour still comes from the flake's
+   token background (white at night, frost by day). Drawn for 9-20px: six round-capped
+   arms with one small V branch each (the icon-set snowflake thins to sub-pixel arms here).
+   The fall runs on the independent `translate` property, NOT `transform`: CSS applies
+   translate -> rotate -> transform, so a fall on `transform` would be turned by the tumble
+   and the crystal would wander sideways in arcs (measured 40-110px per 2s). */
+.jk-snow__flake--crystal {
+  width: calc(var(--size) * 2.2 + 5px);
+  height: calc(var(--size) * 2.2 + 5px);
+  border-radius: 0;
+  -webkit-mask: var(--jk-crystal) center / contain no-repeat;
+  mask: var(--jk-crystal) center / contain no-repeat;
+  animation:
+    jk-fall-straight calc(var(--dur) * 1.25) linear var(--delay) infinite,
+    jk-spin calc(var(--dur) * 4) linear var(--delay) infinite;
+}
+.jk-snow--day .jk-snow__flake--crystal {
+  animation-duration: calc(var(--dur) * 1.75), calc(var(--dur) * 5.6);   /* day snow is slower again (x1.4) */
+}
+@keyframes jk-fall-straight { from { translate: 0 0; } to { translate: 0 110vh; } }
+@supports (height: 1cqh) {
+  @keyframes jk-fall-straight { from { translate: 0 0; } to { translate: 0 calc(100cqh + 24px); } }
+}
+.jk-snow { --jk-crystal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg id='a'%3E%3Cpath d='M12 12V2M12 6.2 9.6 3.8M12 6.2l2.4-2.4'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3Cuse href='%23a' transform='rotate(180 12 12)'/%3E%3Cuse href='%23a' transform='rotate(240 12 12)'/%3E%3Cuse href='%23a' transform='rotate(300 12 12)'/%3E%3C/svg%3E"); }
+@keyframes jk-spin { to { rotate: 360deg; } }
+@keyframes jk-fall {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, 110vh, 0); }
+}
+@supports (height: 1cqh) {
+  @keyframes jk-fall {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(0, calc(100cqh + 24px), 0); }
+  }
+}
+@keyframes jk-sway {
+  from { translate: calc(var(--drift) * -0.5) 0; }
+  to   { translate: calc(var(--drift) * 0.5) 0; }
+}
+/* Sparkle: a few day flakes catch the light. */
+.jk-snow__flake--sparkle { box-shadow: 0 0 6px 1px rgba(var(--jk-white-rgb), 0.9); }
+
+/* Ken Burns: slow scale drift on hero / panel photos. */
+.jk-kenburns { animation: jk-kenburns var(--dur-kenburns) var(--ease-soft) var(--kb-delay, 0s) infinite alternate; transform-origin: var(--kb-origin, 60% 40%); will-change: transform; }
+@keyframes jk-kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+/* Breathing (header truck mark, 6s, 1 to 1.02). */
+.jk-breathe { animation: jk-breathe var(--dur-breathe) var(--ease-soft) infinite alternate; }
+@keyframes jk-breathe { to { transform: scale(1.02); } }
+
+/* Gentle bob (scroll cue, feature icons). Distance via --bob, default 4px. */
+.jk-bob { animation: jk-bob 5s var(--ease-soft) var(--bob-delay, 0s) infinite alternate; }
+@keyframes jk-bob { from { transform: translate3d(0, calc(var(--bob, 4px) * -1), 0); } to { transform: translate3d(0, var(--bob, 4px), 0); } }
+
+/* Beacon pulse: amber ring + glow behind the call button dot (amber allowed here, §1.7). */
+.jk-beacon-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--jk-beacon);
+  animation: jk-beacon 2.6s var(--ease-soft) infinite;
+}
+@keyframes jk-beacon {
+  0%   { transform: scale(1); opacity: 0.55; }
+  70%  { transform: scale(3); opacity: 0; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+/* Marquee: duplicated track, translateX 0 to -50%, linear. Pauses on hover / focus. */
+.jk-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, var(--jk-white) 8%, var(--jk-white) 92%, transparent); mask-image: linear-gradient(90deg, transparent, var(--jk-white) 8%, var(--jk-white) 92%, transparent); }
+.jk-marquee__track { display: flex; width: max-content; animation: jk-marquee var(--marquee-dur, var(--dur-marquee)) linear infinite; }
+.jk-marquee:hover .jk-marquee__track,
+.jk-marquee:focus-within .jk-marquee__track { animation-play-state: paused; }
+@keyframes jk-marquee { to { transform: translate3d(-50%, 0, 0); } }
+
+/* ============================================================ GLOBAL CHROME */
+/* Scroll progress: 2px frost bar, scaleX driven by jk-motion.js. */
+.jk-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  z-index: var(--z-progress);
+  background: var(--jk-frost);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+/* Cursor ring (jk-motion.js initCursor): fine pointers only, never on touch. The outer
+   element is positioned by JS (transform); the ring scales by CSS state. White with
+   difference blending reads as light on navy and dark on white. */
+.jk-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-progress);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-hover);
+}
+/* Out of layout until the pointer first moves (it would sit half off-screen at 0,0). */
+.jk-cursor:not(.is-seen) { display: none; }
+.jk-cursor.is-live { opacity: 1; }
+.jk-cursor.is-text { opacity: 0; }
+.jk-cursor__ring {
+  position: absolute;
+  left: calc(var(--cursor-size) / -2);
+  top: calc(var(--cursor-size) / -2);
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  border: 1.5px solid var(--jk-white);
+  border-radius: 50%;
+  background: rgba(var(--jk-white-rgb), 0);
+  transition:
+    transform var(--dur-base) var(--ease-lux),
+    background-color var(--dur-fast) var(--ease-hover);
+}
+.jk-cursor.is-hover .jk-cursor__ring { transform: scale(1.7); background: rgba(var(--jk-white-rgb), 0.12); }
+.jk-cursor.is-down .jk-cursor__ring { transform: scale(0.75); transition-duration: 160ms, var(--dur-fast); }
+.jk-cursor.is-hover.is-down .jk-cursor__ring { transform: scale(1.4); }
+
+/* ============================================================ PAUSING
+   Ambient loops stop when their section is off-screen (.is-paused, set by an
+   IntersectionObserver) and when the tab is hidden (html.is-doc-hidden). */
+.is-paused, .is-paused *, .is-paused *::before, .is-paused *::after, .is-paused::before, .is-paused::after,
+html.is-doc-hidden *, html.is-doc-hidden *::before, html.is-doc-hidden *::after {
+  animation-play-state: paused !important;
+}
+/* One-shot reveal animations always finish, even if their section scrolls away mid-sweep;
+   pausing them would freeze a half-drawn spray on the page. */
+.is-paused [data-reveal], .is-paused [data-reveal]::after,
+html.is-doc-hidden [data-reveal], html.is-doc-hidden [data-reveal]::after {
+  animation-play-state: running !important;
+}
+
+/* ============================================================ REDUCED MOTION
+   No motion anywhere. Resting states are final states, so nothing is ever invisible.
+   Snowfall becomes a static light dusting (--y set per flake by the snippet). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .jk-snow__flake { top: var(--y, 50%); opacity: calc(var(--o, 0.8) * 0.6); filter: none; }
+  .jk-marquee { -webkit-mask-image: none; mask-image: none; }
+  .jk-progress, .jk-cursor { display: none !important; }
+}
+
+/* Fewer flakes on phones and low-power devices: keep every animation, reduce intensity
+   (spec §6.2). html.jk-lite is set by jk-motion.js when isMobile || isLowPower. */
+@media (max-width: 768px) { .jk-snow__flake--extra { display: none; } }
+html.jk-lite .jk-snow__flake--extra { display: none; }
+
+/* Phones, lighter still (audit PERF-01, 2026-11-15; operator chose "lighten", not "remove",
+   so every section keeps its live loop, CLAUDE.md rule 7):
+   - dot flakes only fall: no second (sway) animation per flake, half the running animations;
+   - the near layer loses its blur filter (a filtered layer per flake is the costly part);
+   - the service-area marquee drops its edge mask and runs a third slower.
+   Crystals keep their fall and slow tumble. */
+@media (max-width: 768px) {
+  .jk-snow__flake:not(.jk-snow__flake--crystal) { animation: jk-fall var(--dur) linear var(--delay) infinite; }
+  .jk-snow--day .jk-snow__flake:not(.jk-snow__flake--crystal) { animation-duration: calc(var(--dur) * 1.4); }
+  .jk-snow--near .jk-snow__flake { filter: none; }
+  .jk-marquee { -webkit-mask-image: none; mask-image: none; }
+  .jk-marquee__track { animation-duration: calc(var(--marquee-dur, var(--dur-marquee)) * 1.5); }
+}
+
+/* Transforms do not apply to inline boxes: loop primitives on a <span> need a box. */
+span.jk-bob, span.jk-breathe, span.jk-kenburns { display: inline-block; }
+
+/* Theme settings > Motion > Snow density: Light halves every snowfall (performance valve). */
+body[data-snow='light'] .jk-snow__flake:nth-child(2n) { display: none; }
+
+/* ==================================================================== LOADER
+   Operator request 2026-11-14: a brand-blue screen with a snowflake turning slowly, over
+   every page (home included) from the first paint until the page has fully loaded, on the
+   first page of a visit. The inline head script sets html.jk-loading before the first paint
+   and removes it with a plow-sweep exit (html.jk-loader-out). Decorative: aria-hidden. */
+.jk-loader { display: none; }
+html.jk-loading .jk-loader {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--jk-blue);          /* opaque from frame one: the page never shows through */
+}
+html.jk-loader-out .jk-loader { animation: jk-loader-out 600ms var(--ease-plow) both; }
+@keyframes jk-loader-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+
+.jk-loader__flake {
+  width: clamp(72px, 10vw, 96px);   /* operator: bigger (was 48px) */
+  height: clamp(72px, 10vw, 96px);
+  color: var(--jk-frost);
+  animation: jk-loader-spin 3s linear infinite, jk-loader-breathe 1.5s var(--ease-soft) infinite alternate;
+}
+@keyframes jk-loader-spin { to { rotate: 360deg; } }
+@keyframes jk-loader-breathe { from { opacity: 0.55; scale: 0.92; } to { opacity: 1; scale: 1; } }
+
+/* While the loader is up, the hero's frost-sheet entrance waits for it (it would otherwise
+   play unseen behind it) and resumes as the loader sweeps away. */
+html.jk-loading [data-frost-sheet]::before,
+html.jk-loading [data-frost-sheet]::after { animation-play-state: paused !important; }
+html.jk-loader-out [data-frost-sheet]::before,
+html.jk-loader-out [data-frost-sheet]::after { animation-play-state: running !important; }

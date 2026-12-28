@@ -1,0 +1,141 @@
+{%- comment -%}
+  Quote form: Shopify's native contact form (no app, works with JavaScript off).
+  Lives inside the quote popup (jk-quote.liquid). The fields are the same as spec §4.4;
+  only the presentation changed: property type is a pair of radio tiles, and the optional
+  fields sit together under one "Optional details" divider instead of a hint under each.
+  Params
+    mode            'choose' (Home: property-type tiles) | 'acreage' | 'commercial'
+    service_acreage, service_commercial   the Service value sent in the email
+    label_acreage, label_commercial       tile labels (Home)
+    form_id         unique id (Shopify returns here after posting)
+  Every submission carries contact[Service], so JK sees the quote type at a glance.
+  Labels/errors are chrome strings in locales/en.default.json.
+  Client-side: <jk-quote-form> (jk-ui.js) validates inline, shows the error summary,
+  honeypot + timing trap, and shows "Business name" only for commercial on Home.
+  Note: the honeypot and timing trap only run with JS; Shopify's own spam protection
+  covers the no-JS path.
+{%- endcomment -%}
+{%- liquid
+  assign mode = mode | default: 'choose'
+  assign form_id = form_id | default: 'jk-quote-form'
+  assign privacy_url = '/policies/privacy-policy'
+  if shop.privacy_policy
+    assign privacy_url = shop.privacy_policy.url
+  endif
+  assign req = 'forms.required' | t
+-%}
+<jk-quote-form class="jk-form-wrap" data-mode="{{ mode }}">
+  {%- comment -%} No novalidate here: without JS the browser's own validation is the fallback; jk-ui.js sets noValidate when it takes over. {%- endcomment -%}
+  {%- form 'contact', id: form_id, class: 'jk-form' -%}
+    {%- if form.posted_successfully? -%}
+      <div class="jk-form__success" role="status" tabindex="-1" data-form-success>
+        <svg class="jk-form__check" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+          <circle class="jk-form__check-ring" cx="26" cy="26" r="24" fill="none" pathLength="1"/>
+          <path class="jk-form__check-tick" d="M15 27 l7 7 l15 -16" fill="none" pathLength="1"/>
+        </svg>
+        <p class="jk-form__success-title">{{ 'forms.success_title' | t }}</p>
+        <p>{{ 'forms.success_body' | t }}</p>
+      </div>
+    {%- else -%}
+      <div class="jk-form__summary" role="alert" tabindex="-1" data-form-summary {% unless form.errors %}hidden{% endunless %}>
+        <svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-warning-circle"/></svg>
+        <div>
+          <p class="jk-form__summary-title">{{ 'forms.errors_intro' | t }}</p>
+          {%- if form.errors -%}{{ form.errors | default_errors }}{%- endif -%}
+        </div>
+      </div>
+
+      <div class="jk-form__grid">
+        {%- if mode == 'choose' -%}
+          <fieldset class="jk-choice jk-field--wide" data-field>
+            <legend class="jk-choice__legend">{{ 'forms.property_type' | t }}<span class="jk-field__req" aria-hidden="true">*</span><span class="jk-visually-hidden"> ({{ req }})</span></legend>
+            <div class="jk-choice__opts">
+              <label class="jk-choice__opt">
+                <input class="jk-choice__input" type="radio" id="{{ form_id }}-type" name="contact[Service]" value="{{ service_acreage | escape }}" required
+                  data-error="{{ 'forms.error_property_type' | t | escape }}" aria-describedby="{{ form_id }}-type-err" data-property-type>
+                <span class="jk-choice__tile">
+                  <span class="jk-choice__dot" aria-hidden="true"></span>
+                  <span class="jk-choice__text">{{ label_acreage | escape }}</span>
+                </span>
+              </label>
+              <label class="jk-choice__opt">
+                <input class="jk-choice__input" type="radio" name="contact[Service]" value="{{ service_commercial | escape }}" required
+                  data-error="{{ 'forms.error_property_type' | t | escape }}" aria-describedby="{{ form_id }}-type-err" data-property-type data-commercial>
+                <span class="jk-choice__tile">
+                  <span class="jk-choice__dot" aria-hidden="true"></span>
+                  <span class="jk-choice__text">{{ label_commercial | escape }}</span>
+                </span>
+              </label>
+            </div>
+            <p class="jk-field__error" id="{{ form_id }}-type-err" hidden></p>
+          </fieldset>
+        {%- elsif mode == 'acreage' -%}
+          <input type="hidden" name="contact[Service]" value="{{ service_acreage | escape }}">
+        {%- else -%}
+          <input type="hidden" name="contact[Service]" value="{{ service_commercial | escape }}">
+        {%- endif -%}
+
+        <div class="jk-field" data-field>
+          <input class="jk-field__input" type="text" id="{{ form_id }}-name" name="contact[name]" autocomplete="name" placeholder=" " required
+            data-error="{{ 'forms.error_name' | t | escape }}" aria-describedby="{{ form_id }}-name-err" value="{{ form.name }}">
+          <label class="jk-field__label" for="{{ form_id }}-name">{{ 'forms.name' | t }}<span class="jk-field__req" aria-hidden="true">*</span><span class="jk-visually-hidden"> ({{ req }})</span></label>
+          <p class="jk-field__error" id="{{ form_id }}-name-err" hidden></p>
+        </div>
+
+        <div class="jk-field" data-field>
+          <input class="jk-field__input" type="tel" id="{{ form_id }}-phone" name="contact[phone]" autocomplete="tel" inputmode="tel" placeholder=" " required
+            data-error="{{ 'forms.error_phone' | t | escape }}" aria-describedby="{{ form_id }}-phone-err" value="{{ form.phone }}">
+          <label class="jk-field__label" for="{{ form_id }}-phone">{{ 'forms.phone' | t }}<span class="jk-field__req" aria-hidden="true">*</span><span class="jk-visually-hidden"> ({{ req }})</span></label>
+          <p class="jk-field__error" id="{{ form_id }}-phone-err" hidden></p>
+        </div>
+
+        <div class="jk-field jk-field--wide" data-field>
+          <input class="jk-field__input" type="email" id="{{ form_id }}-email" name="contact[email]" autocomplete="email" spellcheck="false" placeholder=" " required
+            data-error="{{ 'forms.error_email' | t | escape }}" aria-describedby="{{ form_id }}-email-err" value="{{ form.email }}">
+          <label class="jk-field__label" for="{{ form_id }}-email">{{ 'forms.email' | t }}<span class="jk-field__req" aria-hidden="true">*</span><span class="jk-visually-hidden"> ({{ req }})</span></label>
+          <p class="jk-field__error" id="{{ form_id }}-email-err" hidden></p>
+        </div>
+
+        <div class="jk-field jk-field--wide" data-field>
+          <input class="jk-field__input" type="text" id="{{ form_id }}-address" name="contact[Property address or area]" autocomplete="street-address" placeholder=" " required
+            data-error="{{ 'forms.error_address' | t | escape }}" aria-describedby="{{ form_id }}-address-err">
+          <label class="jk-field__label" for="{{ form_id }}-address">{{ 'forms.address' | t }}<span class="jk-field__req" aria-hidden="true">*</span><span class="jk-visually-hidden"> ({{ req }})</span></label>
+          <p class="jk-field__error" id="{{ form_id }}-address-err" hidden></p>
+        </div>
+
+        <p class="jk-form__divider jk-field--wide" id="{{ form_id }}-optional"><span>{{ 'forms.optional_details' | t }}</span></p>
+
+        {%- if mode != 'acreage' -%}
+          <div class="jk-field jk-field--wide" data-field {% if mode == 'choose' %}data-show-when-commercial{% endif %}>
+            <input class="jk-field__input" type="text" id="{{ form_id }}-business" name="contact[Business name]" autocomplete="organization" placeholder=" " aria-describedby="{{ form_id }}-optional">
+            <label class="jk-field__label" for="{{ form_id }}-business">{{ 'forms.business_name' | t }}</label>
+          </div>
+        {%- endif -%}
+
+        <div class="jk-field jk-field--wide" data-field>
+          <input class="jk-field__input" type="text" id="{{ form_id }}-size" name="contact[Approximate property size]" placeholder=" " aria-describedby="{{ form_id }}-optional">
+          <label class="jk-field__label" for="{{ form_id }}-size">{{ 'forms.size' | t }}</label>
+        </div>
+
+        <div class="jk-field jk-field--wide jk-field--area" data-field>
+          <textarea class="jk-field__input" id="{{ form_id }}-message" name="contact[body]" rows="3" placeholder=" " aria-describedby="{{ form_id }}-optional">{{ form.body }}</textarea>
+          <label class="jk-field__label" for="{{ form_id }}-message">{{ 'forms.message' | t }}</label>
+        </div>
+
+        {%- comment -%} Honeypot: invisible to people, tempting to bots. {%- endcomment -%}
+        <div class="jk-form__hp" aria-hidden="true">
+          <label for="{{ form_id }}-hp">{{ 'forms.honeypot' | t }}</label>
+          <input type="text" id="{{ form_id }}-hp" name="contact[Leave empty]" tabindex="-1" autocomplete="off" data-honeypot>
+        </div>
+      </div>
+
+      <div class="jk-form__foot">
+        <button class="jk-btn jk-form__submit" type="submit" data-magnetic>
+          <span class="jk-form__submit-label">{{ 'forms.submit' | t }}</span>
+          <svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+        </button>
+        <p class="jk-form__privacy">{{ 'forms.privacy_html' | t: url: privacy_url }}</p>
+      </div>
+    {%- endif -%}
+  {%- endform -%}
+</jk-quote-form>

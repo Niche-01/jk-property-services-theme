@@ -1,0 +1,51 @@
+{%- comment -%}
+  The Acreages / Commercial panel stage (spec §4.1), rendered by sections/jk-intro.liquid
+  (operator 2026-11-14: on Home the panels sit in the intro, in place of its photo; the
+  standalone property-split section was removed 2026-11-15). Behaviour and motion:
+  assets/jk-section-property-split.css.
+  Params: panels (blocks of type "panel", at most 2 used), compact (true inside the intro:
+  half-width stage, smaller titles), sizes (image sizes attribute).
+{%- endcomment -%}
+{%- assign img_sizes = sizes | default: '(min-width: 990px) 62vw, 100vw' -%}
+<ul class="jk-split__stage{% if compact %} jk-split__stage--compact{% endif %}" role="list" data-stagger="160" data-count="{{ panels.size }}">
+  {%- for block in panels limit: 2 -%}
+    {%- liquid
+      assign b = block.settings
+      assign side = 'left'
+      if forloop.index == 2
+        assign side = 'right'
+      endif
+    -%}
+    <li class="jk-split__panel jk-split__panel--{{ side }} jk-split__panel--{{ b.tone }}" data-reveal="rise" {{ block.shopify_attributes }}>
+      <a class="jk-split__link" href="{{ b.link | default: '/' }}">
+        <span class="jk-split__media" aria-hidden="true">
+          <span class="jk-split__photo jk-kenburns" style="--kb-origin: {{ b.focal | default: '50% 50%' }}; --kb-delay: -{{ forloop.index | times: 11 }}s;">
+            {%- render 'jk-responsive-image',
+              image: b.image,
+              fallback: b.fallback,
+              alt: '',
+              sizes: img_sizes,
+              class: 'jk-split__img',
+              max_width: 1600
+            -%}
+          </span>
+        </span>
+        <span class="jk-split__scrim" aria-hidden="true"></span>
+        {%- if b.tone == 'night' -%}
+          {%- render 'jk-snowfall', count: 18, mobile: 10, layer: 'far', tone: 'night', seed: 17 -%}
+        {%- endif -%}
+        <span class="jk-split__blade" aria-hidden="true"></span>
+        <span class="jk-split__content">
+          <span class="jk-split__title jk-display">{{ b.title | escape }}</span>
+          {%- if b.subline != blank -%}
+            <span class="jk-split__sub">{{ b.subline | escape }}</span>
+          {%- endif -%}
+          <span class="jk-split__cta">
+            {{ b.cta | default: 'Explore' | escape }}
+            <svg class="jk-icon jk-split__arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </span>
+        </span>
+      </a>
+    </li>
+  {%- endfor -%}
+</ul>

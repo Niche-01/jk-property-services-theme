@@ -1,0 +1,23 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "jk-main-404",
+      "settings": {
+        "heading": "This page got buried.",
+        "body": "The page you're looking for isn't here. Let's get you back on clear ground.",
+        "home_label": "Back to Home",
+        "image_alt": "Snow plow truck in a lot during heavy snowfall at night"
+      }
+    }
+  },
+  "order": ["main"]
+}

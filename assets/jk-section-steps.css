@@ -1,0 +1,102 @@
+/* How it works: heading, then numbered steps. Phones: steps stack, centred, no rail.
+   From 768px: steps side by side, a hairline rail drawn behind the numbers. */
+
+.jk-steps { position: relative; isolation: isolate; overflow: hidden; }
+.jk-steps > .jk-container { position: relative; z-index: var(--z-raised); }
+.jk-steps__head { display: grid; gap: var(--sp-2); max-width: 46rem; margin-bottom: var(--sp-6); }
+
+.jk-steps__track { position: relative; }
+.jk-steps__rail { display: none; }
+
+.jk-steps__list {
+  display: grid;
+  gap: var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jk-steps__item {
+  position: relative;
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-hairline);
+  overflow: hidden;
+  transition: transform var(--t-base) var(--ease-hover), box-shadow var(--t-base) var(--ease-hover);
+}
+/* Blade line along the bottom edge on hover (same language as the Why cards). */
+.jk-steps__item::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--jk-blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-plow) var(--ease-plow);
+}
+@media (hover: hover) {
+  .jk-steps__item:hover { transform: translate3d(0, -6px, 0); box-shadow: var(--jk-shadow-light); }
+  .jk-steps__item:hover::after { transform: scaleX(1); }
+}
+
+.jk-steps__num {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-pill);
+  background: var(--jk-blue);
+  color: var(--jk-white);
+  font-family: var(--jk-font-display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+/* Ambient: a frost ring pulses out of each number in turn. */
+.jk-steps__num::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px rgba(var(--jk-blue-rgb), 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+html.jk-motion-on .jk-steps__num::after {
+  animation: jk-steps-ring 6s var(--ease-soft) infinite;
+  animation-delay: calc(var(--step-i, 0) * 2s);
+}
+@keyframes jk-steps-ring {
+  0%   { opacity: 0.9; transform: scale(1); }
+  30%  { opacity: 0; transform: scale(1.5); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+.jk-steps__title { font-size: var(--fs-h3); }
+.jk-steps__text { color: var(--surface-fg); }
+
+@media (max-width: 767px) {
+  .jk-steps__head { margin-inline: auto; }
+  .jk-steps__item { justify-items: center; }
+}
+@media (min-width: 768px) {
+  .jk-steps__list { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  /* The rail runs behind the numbers, from the first to the last. */
+  .jk-steps__rail {
+    display: block;
+    position: absolute;
+    top: calc(var(--sp-4) + 32px);
+    left: calc(var(--sp-4) + 32px);
+    /* ends at the last number: one column, less its padding and half a number */
+    right: calc((100% - (var(--steps-n, 3) - 1) * var(--grid-gap)) / var(--steps-n, 3) - var(--sp-4) - 32px);
+    height: 2px;
+    background: var(--jk-hairline-light);
+    transform-origin: left center;
+  }
+  .jk-steps__item { background: transparent; border-color: transparent; }
+  .jk-steps__item:hover { background: var(--surface-card); }
+}

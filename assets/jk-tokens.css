@@ -1,0 +1,140 @@
+/* JK Property Services — design tokens.
+   The ONLY file in the theme that may contain a colour literal.
+   Block 1 is the spec (JK_PROPERTY_BUILD.md §2.2), verbatim. Block 2 holds values the
+   build needed that the spec did not list; each is derived from block 1, never a new hue. */
+
+:root {
+  /* Brand — client-stated: White + Blue #00264D */
+  --jk-blue:       #00264D;  /* PRIMARY. The brand + logo colour. Headings on light, brand bands. 15.2:1 on white */
+  --jk-midnight:   #00122A;  /* deepest step of the brand blue. Night sections, hero, footer */
+  --jk-blue-700:   #0B3A6E;  /* card surfaces on dark, hover on blue */
+  --jk-blue-500:   #1A4F8A;  /* links/secondary on light, 8.3:1 on white */
+  --jk-steel:      #7A8DA6;  /* FILL / HAIRLINE ONLY. 3.4:1 on white, never text on light */
+  --jk-frost:      #D4DCE6;  /* frost fills, borders, glows. Text only on dark (13.6:1 on midnight, 11.0:1 on blue) */
+  --jk-frost-200:  #B9C6D6;  /* secondary text on dark, 10.8:1 on midnight */
+
+  /* Neutrals — white is a brand colour. True cold neutrals, never cream */
+  --jk-white:      #FFFFFF;  /* main light background */
+  --jk-ice:        #F4F7FA;  /* alternate light background, a breath of blue in the white */
+  --jk-slate:      #3F4C5E;  /* body text on light, 8.7:1 on white, 8.1:1 on ice */
+
+  /* Accent — the beacon. NOT a brand colour. RESERVED: act-now only (see §1.7) */
+  --jk-beacon:     #F59413;  /* fill only on light (2.3:1 on white). 8.2:1 on midnight, 6.6:1 on blue */
+  --jk-beacon-ink: #8F5200;  /* amber-coloured TEXT on light, 6.2:1 on white */
+  --jk-beacon-rgb: 245, 148, 19;
+  --jk-frost-rgb:  212, 220, 230;
+  --jk-blue-rgb:   0, 38, 77;
+
+  /* States */
+  --jk-error:      #B42318;  /* form errors only. 6.5:1 on white */
+  --jk-success:    #1E6B46;  /* form success only */
+
+  /* Type */
+  --jk-font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --jk-font-body:    'Manrope', 'Manrope Fallback', system-ui, sans-serif;   /* fallback: metric-matched Arial, jk-fonts.liquid */
+  --fs-hero:    clamp(3rem, 9vw, 8.5rem);
+  --fs-h1:      clamp(2.5rem, 6vw, 5rem);
+  --fs-h2:      clamp(2rem, 4.2vw, 3.5rem);
+  --fs-h3:      clamp(1.35rem, 2.2vw, 1.85rem);
+  --fs-body:    clamp(1rem, 1.05vw, 1.125rem);
+  --fs-lead:    clamp(1.125rem, 1.5vw, 1.35rem);
+  --fs-small:   0.875rem;
+  --fs-eyebrow: 0.8125rem;
+
+  /* Space — 8px scale */
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px; --sp-6: 48px;
+  --sp-8: 64px; --sp-12: 96px; --sp-16: 128px; --sp-20: 160px;
+  /* Operator 2026-11-14: one padding for every content section, top = bottom, 64px on
+     phones to 96px wide (was 80-160px, with per-section variants). */
+  --section-pad: clamp(4rem, 6.5vw, 6rem);
+  --section-pad-tight: var(--section-pad);       /* kept as an alias; nothing should differ */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --container: 1320px;
+
+  /* Shape */
+  --radius-sm: 4px;      /* buttons, inputs */
+  --radius-md: 14px;     /* cards */
+  --radius-lg: 28px;     /* hero media, large panels */
+  --radius-pill: 999px;  /* header plate, chips */
+
+  /* Motion */
+  --ease-lux:   cubic-bezier(0.22, 1, 0.36, 1);   /* entering */
+  --ease-soft:  cubic-bezier(0.65, 0, 0.35, 1);   /* ambient loops */
+  --ease-plow:  cubic-bezier(0.7, 0, 0.2, 1);     /* the plow sweep: heavy start, firm stop */
+  --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);     /* responding to input */
+  --dur-fast: 350ms; --dur-base: 650ms; --dur-slow: 900ms; --dur-plow: 1100ms;
+}
+
+/* ---------------------------------------------------------------------------------------
+   Block 2 — derived tokens added during the build (CLAUDE.md: "add it to the token file
+   first"). No new hues: every value is a spec token, an rgb() of one, or a size.
+   ------------------------------------------------------------------------------------- */
+:root {
+  /* rgb triplets for alpha mixes */
+  --jk-white-rgb:    255, 255, 255;
+  --jk-midnight-rgb: 0, 18, 42;
+  --jk-slate-rgb:    63, 76, 94;
+
+  /* Scrims and glass (photos, header plate) */
+  --jk-scrim-strong: rgba(var(--jk-midnight-rgb), 0.78);
+  --jk-scrim-soft:   rgba(var(--jk-midnight-rgb), 0.32);
+  --jk-plate:        rgba(244, 247, 250, 0.92);   /* --jk-ice at 92%: the scrolled header pill */
+  --jk-hairline-light: rgba(var(--jk-blue-rgb), 0.12);
+  --jk-hairline-dark:  rgba(var(--jk-frost-rgb), 0.16);
+  --jk-shadow-light: 0 18px 48px -24px rgba(var(--jk-blue-rgb), 0.35);  /* tinted, never black */
+  --jk-shadow-dark:  0 24px 60px -28px rgba(0, 0, 0, 0.6);
+
+  /* Form state tints (background washes behind the state colours) */
+  --jk-error-wash:   rgba(180, 35, 24, 0.08);
+  --jk-success-wash: rgba(30, 107, 70, 0.08);
+
+  /* Type extras */
+  --fs-display-xl: clamp(4rem, 14vw, 12rem);    /* service-area marquee, footer watermark */
+  --fs-nav-drawer: clamp(2.25rem, 9vw, 3.5rem);
+  --fs-lead-xl: clamp(1.25rem, 1.8vw, 1.75rem);  /* a lead paragraph standing in for a heading (intro) */
+  --lh-display: 0.95;
+  --lh-body: 1.7;
+  --ls-display: -0.01em;
+  --ls-tracked: 0.22em;                          /* the three tracked-uppercase places only */
+  --measure: 66ch;
+
+  /* Layout grid: one 12-column grid on the container, one column gap, for every
+     multi-column layout on the site, so column edges line up from section to section.
+     Standard splits (>= 990px): aside 1-4 + main 5-12; intro text 1-7 + photo 8-12;
+     quote copy 1-5 + form 6-12. Spacing everywhere else is the 8px scale (--sp-*). */
+  --grid-columns: 12;
+  --grid-gap: var(--sp-3);                       /* 24px; 32px from 990px (see base) */
+  --grid-aside: 1 / 5;
+  --grid-main: 5 / 13;
+
+  /* Layout */
+  --header-h: 72px;                              /* desktop cap is 80px */
+  --header-h-mobile: 64px;
+  --touch: 48px;                                 /* minimum computed touch target */
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --cursor-size: 20px;                           /* cursor ring (jk-motion.js initCursor) */
+  --scrollbar-w: 12px;                           /* page scrollbar, 3px inset each side */
+  --scrollbar-w-inner: 10px;                     /* scroll panes inside components */
+
+  /* Layers. The only z-index values used anywhere. */
+  --z-base: 1;
+  --z-ambient: 0;
+  --z-raised: 2;
+  --z-header: 50;
+  --z-sticky-bar: 60;
+  --z-drawer: 80;
+  --z-overlay: 90;
+  --z-progress: 100;
+
+  /* Motion extras */
+  --dur-ambient-mesh-a: 20s;
+  --dur-ambient-mesh-b: 28s;
+  --dur-kenburns: 28s;
+  --dur-breathe: 6s;
+  --dur-marquee: 45s;
+  --stagger: 90ms;
+  --stagger-cap: 540ms;
+  --word-stagger: 70ms;
+  --motion-scale: 1;                             /* set to 0.8 on mobile / low power by jk-motion.js */
+}

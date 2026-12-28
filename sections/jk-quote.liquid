@@ -1,0 +1,139 @@
+{%- comment -%}
+  Quote / call to action (spec §4.1-4.3), id "quote". Midnight band: a gradient drifting
+  between midnight and brand blue (14s, transform only), snowfall, beacon glow behind the
+  Get a Quote button. h2 word reveal; copy and buttons rise.
+
+  The form lives in a popup (operator decision 2026-11-14): a native dialog wrapped in
+  jk-quote-modal (jk-ui.js). Every link to "#anchor" on the page opens it, as do
+  [data-quote-open] buttons; "/#quote" from other pages opens it on arrival. Shopify's
+  post-back (success or errors) reopens it so the visitor sees the result.
+  Without JS the dialog is rendered open, so the form shows inline under the band and
+  still posts natively.
+  The popup sits outside the band on purpose: an off-screen band pauses everything inside
+  it (.is-paused), which would freeze the popup's entrance.
+  form_mode: choose (Home property-type tiles) | acreage | commercial (hidden Service value).
+{%- endcomment -%}
+{{ 'jk-section-quote.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign anchor = s.anchor | default: 'quote'
+  assign quote_label = settings.quote_label | default: 'Get a Quote'
+  assign has_phone = false
+  if settings.phone_tel != blank and settings.phone_display != blank
+    assign has_phone = true
+  endif
+  assign phone_short = settings.phone_display_short | default: settings.phone_display
+-%}
+
+<section
+  class="jk-section jk-quote jk-surface--night"
+  id="{{ anchor }}"
+  data-jk-section="quote"
+  data-ambient
+  aria-labelledby="{{ section.id }}-heading"
+>
+  <div class="jk-quote__sky" aria-hidden="true"></div>
+  {%- render 'jk-snowfall', count: 24, mobile: 12, layer: 'far', tone: 'night', seed: 37 -%}
+
+  <div class="jk-container jk-quote__grid">
+    <h2 class="jk-quote__heading" id="{{ section.id }}-heading" data-split>{{ s.heading | escape }}</h2>
+
+    <div class="jk-quote__side">
+      {%- if s.body != blank -%}
+        <div class="jk-quote__body jk-stack" data-reveal="rise">{{ s.body }}</div>
+      {%- endif -%}
+      <div class="jk-quote__actions" data-reveal="rise">
+        <span class="jk-quote__open-wrap">
+          <a class="jk-btn jk-btn--primary jk-quote__open" href="#{{ anchor }}-form" data-quote-open aria-haspopup="dialog">
+            {{ quote_label | escape }}
+            <svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </a>
+        </span>
+        {%- if s.show_call and has_phone -%}
+          <a class="jk-btn jk-btn--ghost jk-quote__call" href="tel:{{ settings.phone_tel }}">
+            <span class="jk-beacon-dot" aria-hidden="true"></span>
+            {{ s.call_label | default: 'Call' | escape }} {{ phone_short | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<jk-quote-modal class="jk-qm-host" data-anchor="{{ anchor }}">
+  <dialog class="jk-qm" id="{{ anchor }}-form" aria-labelledby="{{ section.id }}-qm-title" open>
+    <div class="jk-qm__panel">
+      <div class="jk-qm__rail jk-surface--night">
+        <div class="jk-qm__sky" aria-hidden="true"></div>
+        {%- render 'jk-snowfall', count: 14, mobile: 8, layer: 'far', tone: 'night', seed: 53 -%}
+        <svg class="jk-qm__flake" aria-hidden="true" focusable="false"><use href="#i-snowflake"/></svg>
+        <div class="jk-qm__rail-in">
+          {%- if s.form_tag != blank and s.form_mode != 'choose' -%}
+            <p class="jk-eyebrow jk-qm__eyebrow">{{ s.form_tag | escape }}</p>
+          {%- endif -%}
+          <h2 class="jk-qm__title" id="{{ section.id }}-qm-title" tabindex="-1">{{ quote_label | escape }}</h2>
+          {%- if has_phone or settings.email != blank -%}
+            <ul class="jk-qm__contact" role="list">
+              {%- if has_phone -%}
+                <li><a class="jk-qm__contact-link" href="tel:{{ settings.phone_tel }}"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span>{{ settings.phone_display | escape }}</span></a></li>
+              {%- endif -%}
+              {%- if settings.email != blank -%}
+                <li><a class="jk-qm__contact-link" href="mailto:{{ settings.email }}"><svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-envelope"/></svg><span>{{ settings.email | escape }}</span></a></li>
+              {%- endif -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="jk-qm__body jk-surface--white" data-lenis-prevent>
+        {%- render 'jk-contact-form',
+          mode: s.form_mode,
+          service_acreage: s.service_acreage,
+          service_commercial: s.service_commercial,
+          label_acreage: s.label_acreage,
+          label_commercial: s.label_commercial,
+          form_id: 'jk-quote-form'
+        -%}
+      </div>
+
+      <button class="jk-qm__close" type="button" data-quote-close aria-label="{{ 'accessibility.quote_close' | t }}">
+        <svg class="jk-icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </dialog>
+</jk-quote-modal>
+
+{% schema %}
+{
+  "name": "Quote form",
+  "tag": "div",
+  "class": "jk-shopify-quote",
+  "enabled_on": { "templates": ["index", "page"] },
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "info": "Every 'Get a Quote' button links to #quote and opens the quote popup.", "default": "quote" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Don't Let Snow Slow You Down This Winter" },
+    { "type": "richtext", "id": "body", "label": "Text" },
+    { "type": "checkbox", "id": "show_call", "label": "Show a Click To Call button", "info": "Needs a phone number in Theme settings.", "default": true },
+    { "type": "text", "id": "call_label", "label": "Call button word", "default": "Call" },
+    { "type": "header", "content": "Quote popup" },
+    {
+      "type": "select",
+      "id": "form_mode",
+      "label": "Quote type",
+      "options": [
+        { "value": "choose", "label": "Visitor chooses (two options)" },
+        { "value": "acreage", "label": "Always acreage / residential" },
+        { "value": "commercial", "label": "Always commercial / business" }
+      ],
+      "default": "choose"
+    },
+    { "type": "text", "id": "form_tag", "label": "Small label above the popup title", "info": "Shown when the quote type is fixed." },
+    { "type": "text", "id": "label_acreage", "label": "Option: acreage", "default": "Acreage / Residential" },
+    { "type": "text", "id": "label_commercial", "label": "Option: commercial", "default": "Commercial / Business" },
+    { "type": "text", "id": "service_acreage", "label": "Email subject line: acreage", "info": "Sent as the Service field, so the request type is clear in the inbox.", "default": "Acreage / Residential snow removal quote" },
+    { "type": "text", "id": "service_commercial", "label": "Email subject line: commercial", "default": "Commercial / Business snow removal quote" }
+  ],
+  "presets": [ { "name": "Quote form" } ]
+}
+{% endschema %}

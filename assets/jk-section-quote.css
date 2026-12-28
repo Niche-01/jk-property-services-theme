@@ -1,0 +1,482 @@
+/* Quote band + quote popup.
+   Band: midnight, heading on the left, copy and the Get a Quote / Call buttons on the right.
+   Popup: native <dialog> in the top layer. Desktop: a navy rail (title, contact, snowfall)
+   beside a white form. Phones: a full-height sheet, navy header strip over the form.
+   Labels never render below 16px. */
+
+.jk-quote { position: relative; isolation: isolate; overflow: hidden; }
+/* Sky gradient drifting between midnight and brand blue: a large layer translated, never
+   background-position (transform only). Shared by the band and the popup rail. */
+.jk-quote__sky,
+.jk-qm__sky {
+  position: absolute;
+  inset: -40% -60%;
+  z-index: 0;
+  background: linear-gradient(115deg, var(--jk-midnight) 0%, var(--jk-blue) 28%, var(--jk-midnight) 52%, var(--jk-blue) 78%, var(--jk-midnight) 100%);
+  opacity: 0.85;
+  animation: jk-sky 14s var(--ease-soft) infinite alternate;
+  pointer-events: none;
+}
+@keyframes jk-sky { from { transform: translate3d(-8%, -4%, 0); } to { transform: translate3d(8%, 4%, 0); } }
+.jk-quote .jk-snow { z-index: 1; }
+
+/* ===================================================================== band
+   Stacked (operator 2026-11-14): the heading runs across the top, then a hairline, then
+   the copy and the buttons share one row. Side by side, the short heading floated in
+   empty space beside the taller copy. */
+.jk-quote__grid { display: grid; gap: var(--sp-4); }
+.jk-quote__heading { font-size: clamp(2.5rem, 5.6vw, 5.5rem); max-width: 24ch; text-wrap: balance; }
+.jk-quote__side {
+  display: grid;
+  gap: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--jk-hairline-dark);
+}
+.jk-quote__body { color: var(--jk-frost); font-size: var(--fs-lead); line-height: 1.6; }
+.jk-quote__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.jk-quote__open-wrap { position: relative; display: inline-flex; }
+/* Beacon glow behind the quote button (amber allowed: the quote button, §1.7). */
+.jk-quote__open-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -18px -24px;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(closest-side, rgba(var(--jk-beacon-rgb), 0.28), transparent);
+  animation: jk-glow 3.2s var(--ease-soft) infinite alternate;
+  pointer-events: none;
+}
+@keyframes jk-glow { from { opacity: 0.35; transform: scale(0.94); } to { opacity: 1; transform: scale(1.04); } }
+.jk-quote__open { min-height: 56px; padding-inline: var(--sp-4); }
+.jk-quote__open .jk-icon { transition: transform var(--dur-fast) var(--ease-hover); }
+@media (hover: hover) { .jk-quote__open:hover .jk-icon { transform: translateX(4px); } }
+.jk-quote .jk-btn--ghost { --btn-fg: var(--jk-white); min-height: 56px; }
+@media (max-width: 479px) {
+  .jk-quote__actions { flex-direction: column; align-items: stretch; }
+  .jk-quote__open-wrap, .jk-quote__open, .jk-quote__call { width: 100%; }
+}
+
+@media (min-width: 990px) {
+  .jk-quote__grid { gap: var(--sp-6); }
+  .jk-quote__side {
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: end;
+    padding-top: var(--sp-6);
+  }
+  .jk-quote__body { grid-column: 1 / 7; }
+  .jk-quote__actions { grid-column: 7 / 13; justify-content: flex-end; }
+}
+
+/* ==================================================================== popup */
+/* Without JS the dialog renders open and sits inline under the band as a plain card. */
+.jk-qm {
+  position: static;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+.jk-qm-host { display: block; position: relative; z-index: var(--z-raised); }
+html:not(.js) .jk-qm-host { padding: 0 var(--gutter) var(--section-pad); background: var(--jk-midnight); }
+html:not(.js) .jk-qm__panel { max-width: 1040px; margin-inline: auto; }
+html:not(.js) .jk-qm__close { display: none; }
+/* With JS it only ever shows as a modal (no flash of the inline card before upgrade). */
+html.js .jk-qm:not(:modal) { display: none; }
+
+html.js .jk-qm:modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--jk-scrim-strong);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.jk-qm::backdrop { background: transparent; }
+
+.jk-qm__panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--jk-white);
+  box-shadow: var(--jk-shadow-dark);
+}
+html.js .jk-qm__panel { height: 100%; border-radius: 0; }
+
+/* Rail: on phones a compact header strip; from 900px the left column. */
+.jk-qm__rail { position: relative; isolation: isolate; overflow: hidden; }
+.jk-qm__rail .jk-snow { z-index: 1; }
+.jk-qm__rail-in {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--sp-1);
+  align-content: start;
+  /* Phones: the sheet is full screen under viewport-fit=cover; clear the notch / status bar. */
+  padding: calc(var(--sp-3) + env(safe-area-inset-top)) calc(var(--gutter) + var(--touch) + var(--sp-1)) var(--sp-3) var(--gutter);
+}
+.jk-qm__eyebrow { color: var(--jk-frost-200); }
+.jk-qm__title {
+  font-size: clamp(2rem, 7vw, 3.75rem);
+  line-height: var(--lh-display);
+  color: var(--jk-white);
+}
+.jk-qm__title:focus { outline: none; }
+.jk-qm__contact { display: none; }
+.jk-qm__flake { display: none; }
+.jk-qm__eyebrow { margin-bottom: var(--sp-1); }
+
+.jk-qm__body {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--sp-3) var(--gutter) calc(var(--sp-4) + env(safe-area-inset-bottom));   /* clear the home indicator */
+}
+
+.jk-qm__close {
+  position: absolute;
+  top: calc(var(--sp-2) + env(safe-area-inset-top));
+  right: var(--sp-2);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 1.5px solid var(--jk-hairline-dark);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--jk-white);
+  cursor: pointer;
+  --focus-color: var(--jk-frost);
+  transition: transform var(--dur-fast) var(--ease-hover), border-color var(--dur-fast) var(--ease-hover);
+}
+.jk-qm__close .jk-icon { width: 1.25rem; height: 1.25rem; }
+@media (hover: hover) { .jk-qm__close:hover { transform: rotate(90deg); border-color: currentColor; } }
+
+@media (min-width: 900px) {
+  html.js .jk-qm:modal { padding: var(--sp-4); }
+  .jk-qm__panel {
+    grid-template-columns: minmax(280px, 5fr) 7fr;
+    grid-template-rows: minmax(0, 1fr);
+    max-width: 1040px;
+  }
+  html.js .jk-qm__panel { height: auto; max-height: calc(100dvh - var(--sp-8)); border-radius: var(--radius-lg); }
+  .jk-qm__rail-in {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-6) var(--sp-4) var(--sp-4);
+  }
+  .jk-qm__title { font-size: clamp(3rem, 4.6vw, 4.5rem); }
+  .jk-qm__contact {
+    display: grid;
+    margin-top: auto;
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--jk-hairline-dark);
+  }
+  /* A large outline snowflake turning very slowly behind the rail copy (ambient). */
+  .jk-qm__flake {
+    display: block;
+    position: absolute;
+    right: -18%;
+    bottom: 10%;
+    z-index: 1;
+    width: 78%;
+    aspect-ratio: 1;
+    height: auto;
+    color: var(--jk-frost);
+    opacity: 0.07;
+    pointer-events: none;
+  }
+  html.jk-motion-on .jk-qm[open] .jk-qm__flake { animation: jk-qm-turn 90s linear infinite; }
+  .jk-qm__body { padding: var(--sp-6) var(--sp-6) var(--sp-4); }
+  .jk-qm__close { color: var(--jk-blue); border-color: var(--jk-hairline-light); --focus-color: var(--jk-blue); }
+}
+.jk-qm__contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--touch);
+  color: var(--jk-frost);
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.jk-qm__contact-link .jk-icon { color: var(--jk-frost-200); }
+@media (hover: hover) { .jk-qm__contact-link:hover span { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* Popup motion (only with motion on; reduced motion just shows and hides it).
+   Desktop: the scrim fades, the panel rises, the rail plow-sweeps open, fields follow.
+   Phones: the sheet slides up from the bottom edge. */
+html.jk-motion-on .jk-qm[open] { animation: jk-qm-fade var(--dur-fast) var(--ease-hover) both; }
+html.jk-motion-on .jk-qm[open] .jk-qm__panel { animation: jk-qm-sheet var(--dur-base) var(--ease-lux) both; }
+html.jk-motion-on .jk-qm[open] .jk-form__grid > *,
+html.jk-motion-on .jk-qm[open] .jk-form__foot {
+  animation: jk-qm-rise var(--dur-base) var(--ease-lux) both;
+  animation-delay: calc(160ms + var(--qi, 0) * 50ms);
+}
+.jk-form__grid > :nth-child(2) { --qi: 1; }
+.jk-form__grid > :nth-child(3) { --qi: 2; }
+.jk-form__grid > :nth-child(4) { --qi: 3; }
+.jk-form__grid > :nth-child(5) { --qi: 4; }
+.jk-form__grid > :nth-child(6) { --qi: 5; }
+.jk-form__grid > :nth-child(n+7) { --qi: 6; }
+.jk-form__foot { --qi: 7; }
+html.jk-motion-on .jk-qm.is-closing { animation: jk-qm-fade var(--dur-fast) var(--ease-hover) reverse both; }
+html.jk-motion-on .jk-qm.is-closing .jk-qm__panel { animation: jk-qm-sheet-out var(--dur-fast) var(--ease-hover) both; }
+@media (min-width: 900px) {
+  html.jk-motion-on .jk-qm[open] .jk-qm__panel { animation-name: jk-qm-pop; }
+  html.jk-motion-on .jk-qm[open] .jk-qm__rail-in { animation: jk-qm-sweep var(--dur-plow) var(--ease-plow) 80ms both; }
+  html.jk-motion-on .jk-qm.is-closing .jk-qm__panel { animation-name: jk-qm-pop-out; }
+}
+@keyframes jk-qm-turn { to { transform: rotate(360deg); } }
+@keyframes jk-qm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jk-qm-sheet { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes jk-qm-sheet-out { from { transform: none; } to { transform: translate3d(0, 100%, 0); } }
+@keyframes jk-qm-pop { from { opacity: 0; transform: translate3d(0, 32px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes jk-qm-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.98); } }
+@keyframes jk-qm-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes jk-qm-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+
+/* ===================================================================== form */
+.jk-form__tag {
+  display: inline-flex;
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  background: var(--jk-ice);
+  border: 1px solid var(--jk-hairline-light);
+  color: var(--jk-blue);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.jk-form__grid { display: grid; gap: var(--sp-2); }
+@media (min-width: 640px) {
+  .jk-form__grid { grid-template-columns: 1fr 1fr; }
+  .jk-field--wide { grid-column: 1 / -1; }
+}
+
+/* Fields: soft ice wells with a single underline that turns brand blue on focus. */
+.jk-field { position: relative; }
+.jk-field[hidden] { display: none; }
+.jk-field__input {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 26px var(--sp-2) 8px;
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--jk-ice);
+  box-shadow: inset 0 -1.5px 0 var(--jk-steel);
+  color: var(--jk-midnight);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  appearance: none;
+  transition: box-shadow var(--dur-fast) var(--ease-hover), background-color var(--dur-fast) var(--ease-hover);
+}
+textarea.jk-field__input { min-height: 120px; padding-top: 30px; resize: vertical; }
+.jk-field__input:hover { box-shadow: inset 0 -2px 0 var(--jk-blue-500); }
+.jk-field__input:focus { outline: none; background: var(--jk-white); box-shadow: inset 0 -3px 0 var(--jk-blue), 0 0 0 1px var(--jk-hairline-light); }
+.jk-field__input:focus-visible { outline: none; }
+
+/* Floating label: rests inside the field, floats up on focus or when filled.
+   Rest 17px, floated 17 x 0.95 = 16.15px (never under 16px, CLAUDE.md rule 6). */
+.jk-field__label {
+  position: absolute;
+  left: var(--sp-2);
+  top: 18px;
+  right: 1rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--jk-slate);
+  transform-origin: left top;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform var(--dur-fast) var(--ease-lux), color var(--dur-fast) var(--ease-hover);
+}
+.jk-field__input:focus + .jk-field__label,
+.jk-field__input:not(:placeholder-shown) + .jk-field__label {
+  transform: translate3d(0, -11px, 0) scale(0.95);
+  color: var(--jk-blue);
+}
+.jk-field__req { margin-left: 0.15em; color: var(--jk-error); }
+
+/* Property type: two radio tiles (Home). The native radio stays in the box model for
+   keyboard and screen readers; the tile is its visible face. */
+.jk-choice { min-width: 0; margin: 0 0 var(--sp-1); padding: 0; border: 0; }
+.jk-choice__legend { margin-bottom: var(--sp-1); padding: 0; font-weight: 700; color: var(--jk-blue); }
+.jk-choice__opts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-1); }
+.jk-choice__opt { position: relative; display: grid; cursor: pointer; }
+.jk-choice__input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.jk-choice__tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 64px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1.5px solid var(--jk-hairline-light);
+  border-radius: var(--radius-sm);
+  background: var(--jk-white);
+  color: var(--jk-midnight);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color var(--dur-fast) var(--ease-hover), color var(--dur-fast) var(--ease-hover);
+}
+/* Brand-blue fill wipes in from the left when chosen (transform only). */
+.jk-choice__tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--jk-blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-lux);
+}
+.jk-choice__text { text-wrap: balance; }
+.jk-choice__dot {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--jk-steel);
+  border-radius: 50%;
+  transition: border-color var(--dur-fast) var(--ease-hover);
+}
+.jk-choice__dot::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--jk-white);   /* not amber: amber is for act-now controls only (rule 2) */
+  transform: scale(0);
+  transition: transform var(--dur-fast) var(--ease-lux);
+}
+@media (hover: hover) { .jk-choice__opt:hover .jk-choice__tile { border-color: var(--jk-blue-500); } }
+.jk-choice__input:checked + .jk-choice__tile { border-color: var(--jk-blue); color: var(--jk-white); }
+.jk-choice__input:checked + .jk-choice__tile::before { transform: scaleX(1); }
+.jk-choice__input:checked + .jk-choice__tile .jk-choice__dot { border-color: var(--jk-white); }
+.jk-choice__input:checked + .jk-choice__tile .jk-choice__dot::after { transform: scale(1); }
+.jk-choice__input:focus-visible + .jk-choice__tile { outline: var(--focus-width) solid var(--jk-blue); outline-offset: var(--focus-offset); }
+.jk-choice.is-invalid .jk-choice__tile { border-color: var(--jk-error); }
+
+/* "Optional details": a hairline divider with its label, grouping the optional fields. */
+.jk-form__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  color: var(--jk-slate);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.jk-form__divider::before,
+.jk-form__divider::after { content: ''; flex: 1; height: 1px; background: var(--jk-hairline-light); }
+.jk-form__divider::before { flex: 0 0 var(--sp-2); }
+
+/* Error state */
+.jk-field.is-invalid .jk-field__input { box-shadow: inset 0 -3px 0 var(--jk-error); background: var(--jk-error-wash); }
+.jk-field.is-invalid .jk-field__label { color: var(--jk-error); }
+.jk-field__error {
+  margin-top: var(--sp-1);
+  color: var(--jk-error);
+  font-size: 1rem;
+  font-weight: 500;
+  animation: jk-err-in var(--dur-fast) var(--ease-lux) both;
+}
+@keyframes jk-err-in { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+
+.jk-form__summary {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--jk-error);
+  border-radius: var(--radius-sm);
+  background: var(--jk-error-wash);
+  color: var(--jk-error);
+  animation: jk-err-in var(--dur-fast) var(--ease-lux) both;
+}
+.jk-form__summary:focus { outline: none; }
+.jk-form__summary .jk-icon { margin-top: 0.2em; }
+.jk-form__summary-title { font-weight: 700; }
+.jk-form__summary ul { margin: var(--sp-1) 0 0; padding-left: 1.1em; }
+.jk-form__summary a { color: inherit; }
+
+/* Honeypot: off-screen to people, without leaving the page box. */
+.jk-form__hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.jk-form__foot { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+/* Submit: brand blue at rest; amber fills left to right on hover (amber allowed: form submit). */
+.jk-form__submit {
+  --btn-fg: var(--jk-white);
+  width: 100%;
+  min-height: 60px;
+  padding-inline: var(--sp-4);
+  background: var(--jk-blue);
+  font-size: 1.0625rem;
+}
+.jk-form__submit .jk-icon { transition: transform var(--dur-fast) var(--ease-hover); }
+.jk-form__submit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--jk-beacon);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-lux);
+}
+@media (hover: hover) {
+  .jk-form__submit:hover { --btn-fg: var(--jk-midnight); }
+  .jk-form__submit:hover::before { transform: scaleX(1); }
+  .jk-form__submit:hover .jk-icon { transform: translateX(4px); }
+}
+.jk-form__submit:focus-visible { --btn-fg: var(--jk-midnight); }
+.jk-form__submit:focus-visible::before { transform: scaleX(1); }
+.jk-form__submit[aria-busy='true'] { pointer-events: none; opacity: 0.75; }
+.jk-form__privacy { font-size: 1rem; color: var(--jk-slate); }
+@media (min-width: 768px) { .jk-form__privacy { font-size: var(--fs-small); } }
+
+/* Success: the panel plow-sweeps in and the check draws itself. */
+.jk-form__success { display: grid; justify-items: start; gap: var(--sp-2); padding-block: var(--sp-4); }
+.jk-form__success:focus { outline: none; }
+.jk-form__success-title { font-family: var(--jk-font-display); font-weight: 900; text-transform: uppercase; font-size: var(--fs-h3); color: var(--jk-blue); }
+.jk-form__check { width: 64px; height: 64px; }
+.jk-form__check-ring, .jk-form__check-tick { stroke: var(--jk-success); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+html.jk-motion-on .jk-form__success { animation: jk-success-in var(--dur-plow) var(--ease-plow) both; }
+html.jk-motion-on .jk-form__check-ring { stroke-dasharray: 1; animation: jk-draw 900ms var(--ease-lux) 300ms both; }
+html.jk-motion-on .jk-form__check-tick { stroke-dasharray: 1; animation: jk-draw 600ms var(--ease-lux) 900ms both; }
+@keyframes jk-success-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes jk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Phones: centred (operator 2026-11-14; text-align for .jk-section is in jk-base.css). */
+@media (max-width: 767px) {
+  .jk-quote__actions { justify-content: center; }
+  .jk-quote__heading { margin-inline: auto; }
+  /* The popup's title strip centres its title; the form's fields stay left-aligned. */
+  .jk-qm__rail-in { text-align: center; padding-inline: calc(var(--gutter) + var(--touch) + var(--sp-1)); }
+}

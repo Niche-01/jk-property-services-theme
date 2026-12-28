@@ -1,0 +1,115 @@
+<!doctype html>
+{%- liquid
+  comment
+    Pages whose first section is a dark photo hero: the header starts transparent with
+    light text over it. Every other page (generic page, search, policies) has a light
+    hero, so the header starts in its light-surface colours.
+  endcomment
+  assign hero_tone = 'light'
+  if template.name == 'index' or template.name == '404'
+    assign hero_tone = 'dark'
+  elsif template.name == 'page'
+    if template.suffix == 'acreage' or template.suffix == 'commercial'
+      assign hero_tone = 'dark'
+    endif
+  endif
+-%}
+<html lang="{{ request.locale.iso_code | default: 'en' }}" class="no-js">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    <title>
+      {{- page_title -}}
+      {%- if current_page != 1 %} | Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} | {{ shop.name }}{% endunless -%}
+    </title>
+    {%- comment -%} Fallback (2026-11-15): a fresh store has empty "Search engine listing" fields, which left
+         pages with no meta description at all (Lighthouse SEO 92). Theme settings hold a fallback. {%- endcomment -%}
+    {%- assign meta_description = page_description | default: settings.seo_description -%}
+    {%- if meta_description != blank %}
+      <meta name="description" content="{{ meta_description | escape }}">
+    {%- endif %}
+
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ 'favicon-32.png' | asset_url }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ 'favicon-180.png' | asset_url }}">
+
+    {%- comment -%}
+      html.js always; html.jk-motion-on only when motion is allowed. Hidden-before-reveal
+      CSS is scoped to jk-motion-on, and if jk-motion.js has not booted within 3s the class
+      is removed again, so a failed script never leaves a blank page (CLAUDE.md rule 8).
+    {%- endcomment -%}
+    {%- comment -%}
+      Loader (snippets/jk-loader.liquid), operator request 2026-11-14. Set here, before the
+      first paint, so nothing of the page shows until it has finished loading.
+      - Every page, home included; first page of a visit only (sessionStorage jk-loaded);
+        later pages are cached and show at once.
+      - Leaves on window load (all images, fonts, scripts), after at least 0.6s; an 8s
+        safety cap stops one stuck file from trapping visitors on the loader.
+      - Reduced motion: still covers the page, the snowflake does not turn (global rule).
+      Self-contained: works even if no other script loads; without JS it never shows.
+    {%- endcomment -%}
+    <script>(function(d,w){var h=d.documentElement,t0=performance.now(),done=false,cap;try{if(sessionStorage.getItem('jk-loaded'))return}catch(e){return}h.classList.add('jk-loading');function off(){if(done)return;done=true;clearTimeout(cap);try{sessionStorage.setItem('jk-loaded','1')}catch(e){}setTimeout(function(){h.classList.add('jk-loader-out');setTimeout(function(){h.classList.remove('jk-loading','jk-loader-out')},650)},Math.max(0,600-(performance.now()-t0)))}cap=setTimeout(off,8000);if(d.readyState==='complete')off();else w.addEventListener('load',off)})(document,window);</script>
+    {%- comment -%}
+      Hero frost sheet fit. A wrapped heading's box is as wide as its max-width, not its
+      longest painted line, so the sheet overhung the words. jkFitFrost measures the
+      painted text and sets --frost-trim / --frost-trim-l (the sheet's right / left insets;
+      the left matters on phones, where the heading is centred). It is called inline
+      right after the hero heading, so the sheet is fitted before the first paint, then
+      again once fonts load; jk-motion.js calls it on resize and editor reloads.
+    {%- endcomment -%}
+    <script>window.jkFitFrost=function(root){(root&&root.matches&&root.matches('[data-frost-sheet]')?[root]:(root||document).querySelectorAll('[data-frost-sheet]')).forEach(function(w){var h=w.firstElementChild;if(!h)return;var b=w.getBoundingClientRect(),right=b.left,left=b.right,rg=document.createRange(),tw=document.createTreeWalker(h,NodeFilter.SHOW_TEXT),n,rs,i;while((n=tw.nextNode())){if(!n.nodeValue.trim())continue;rg.selectNodeContents(n);rs=rg.getClientRects();for(i=0;i<rs.length;i++)if(rs[i].width){if(rs[i].right>right)right=rs[i].right;if(rs[i].left<left)left=rs[i].left}}if(left>right)left=b.left;w.style.setProperty('--frost-trim',Math.max(0,Math.floor(b.right-right))+'px');w.style.setProperty('--frost-trim-l',Math.max(0,Math.floor(left-b.left))+'px')})};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){window.jkFitFrost()});</script>
+    <script>(function(d){var h=d.documentElement;h.classList.remove('no-js');h.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('jk-motion-on');setTimeout(function(){if(!(window.JKMotion&&window.JKMotion.booted))h.classList.remove('jk-motion-on')},3000)}})(document);</script>
+
+    {%- comment -%} Only the hero weight (800, every hero h1, above the fold) is preloaded. 900 is the section headings below the fold and the closed drawer; preloading it competed with the hero for early bandwidth (Phase 10 store measurement, 2026-11-15). {%- endcomment -%}
+    {{ 'big-shoulders-display-800.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'manrope-400.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+
+    {%- render 'jk-fonts' -%}
+    {{ 'jk-tokens.css' | asset_url | stylesheet_tag }}
+    {{ 'jk-base.css' | asset_url | stylesheet_tag }}
+    {{ 'jk-motion.css' | asset_url | stylesheet_tag }}
+
+    {%- render 'jk-meta' -%}
+    {%- render 'jk-jsonld' -%}
+
+    {%- comment -%}
+      Audit PERF-01 (2026-11-15): GSAP, ScrollTrigger and Lenis are no longer in the head.
+      jk-motion.js loads them itself, only on a fine-pointer desktop, once the page is idle
+      or on the first interaction; phones never download them (they only power desktop
+      parallax, magnetic buttons and wheel smoothing). Still vendored, never a CDN.
+    {%- endcomment -%}
+    <script
+      src="{{ 'jk-motion.js' | asset_url }}"
+      data-gsap="{{ 'gsap.min.js' | asset_url }}"
+      data-scrolltrigger="{{ 'ScrollTrigger.min.js' | asset_url }}"
+      {%- if settings.smooth_scroll %} data-lenis="{{ 'lenis.min.js' | asset_url }}"{% endif %}
+      defer
+    ></script>
+    <script src="{{ 'jk-ui.js' | asset_url }}" defer></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body
+    class="jk-tpl-{{ template.name }}{% if template.suffix %} jk-tpl-{{ template.name }}-{{ template.suffix }}{% endif %}"
+    data-hero-tone="{{ hero_tone }}"
+    data-cursor-glow="{{ settings.cursor_glow }}"
+    data-snow="{{ settings.snow_density | default: 'full' }}"
+    data-smooth-scroll="{{ settings.smooth_scroll }}"
+  >
+    {%- render 'jk-loader' -%}
+    <a class="jk-skip-link" href="#main">{{ 'general.skip_to_content' | t }}</a>
+    {%- render 'jk-icons' -%}
+
+    {% sections 'header-group' %}
+
+    <main id="main" class="jk-main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+  </body>
+</html>

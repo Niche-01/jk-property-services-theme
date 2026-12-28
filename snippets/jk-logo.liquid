@@ -1,0 +1,58 @@
+{%- comment -%}
+  The client logo. The supplied file is never modified (CLAUDE.md rule 3).
+  Operator decision 2026-11-15 (manager feedback): no light plate. On dark surfaces the
+  logo shows as a reversed, white-line version (jk-logo-white-*.png, generated from the
+  client's file by dev/make-white-logo.mjs; OPEN-ITEMS #22 asks the client to confirm).
+  Params
+    tone     'white' (dark surfaces: drawer, footer, password page),
+             'auto'  (the header: both versions, CSS shows white over dark and the original
+                      navy logo over light, i.e. on light-hero pages and on the scrolled pill),
+             blank   (the original navy logo)
+    class    extra classes on the wrapper
+    eager    true in the header (above the fold), false elsewhere
+    href     link target; omit for a plain wrapper
+    sizes    sizes attribute for the logo image (default suits the footer / drawer)
+  Renditions: 240w (1x) and 480w (2x) of each, as lossless WebP (audit PERF-02, 2026-11-15;
+  dev/make-variants.mjs, visible pixels identical to the PNGs) with the PNG as fallback.
+  The <picture> is display: contents, so every rule on .jk-plate__logo still applies.
+  Source 929x680.
+{%- endcomment -%}
+{%- liquid
+  assign logo_alt = settings.business_name | default: shop.name
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+  assign img_sizes = sizes | default: '(min-width: 990px) 132px, 112px'
+  assign tone = tone | default: 'color'
+-%}
+{%- capture img_color -%}
+  <picture class="jk-plate__pic">
+  <source type="image/webp" srcset="{{ 'jk-logo-240.webp' | asset_url }} 240w, {{ 'jk-logo-480.webp' | asset_url }} 480w" sizes="{{ img_sizes }}">
+  <img
+    class="jk-plate__logo jk-plate__logo--color"
+    src="{{ 'jk-logo-240.png' | asset_url }}"
+    srcset="{{ 'jk-logo-240.png' | asset_url }} 240w, {{ 'jk-logo-480.png' | asset_url }} 480w"
+    sizes="{{ img_sizes }}" width="240" height="176"
+    alt="{{ logo_alt | escape }}" loading="{{ loading }}" decoding="async">
+  </picture>
+{%- endcapture -%}
+{%- capture img_white -%}
+  <picture class="jk-plate__pic">
+  <source type="image/webp" srcset="{{ 'jk-logo-white-240.webp' | asset_url }} 240w, {{ 'jk-logo-white-480.webp' | asset_url }} 480w" sizes="{{ img_sizes }}">
+  <img
+    class="jk-plate__logo jk-plate__logo--white"
+    src="{{ 'jk-logo-white-240.png' | asset_url }}"
+    srcset="{{ 'jk-logo-white-240.png' | asset_url }} 240w, {{ 'jk-logo-white-480.png' | asset_url }} 480w"
+    sizes="{{ img_sizes }}" width="240" height="176"
+    alt="{{ logo_alt | escape }}" loading="{{ loading }}" decoding="async">
+  </picture>
+{%- endcapture -%}
+{%- if href -%}<a class="jk-plate jk-plate--{{ tone }} {{ class }}" href="{{ href }}">{%- else -%}<span class="jk-plate jk-plate--{{ tone }} {{ class }}">{%- endif -%}
+  {%- case tone -%}
+    {%- when 'white' -%}{{ img_white }}
+    {%- comment -%} Both carry alt: CSS shows exactly one (display: none hides the other from assistive tech too). {%- endcomment -%}
+    {%- when 'auto' -%}{{ img_white }}{{ img_color }}
+    {%- else -%}{{ img_color }}
+  {%- endcase -%}
+{%- if href -%}</a>{%- else -%}</span>{%- endif -%}

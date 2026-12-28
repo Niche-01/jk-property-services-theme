@@ -1,0 +1,66 @@
+/* Search: field in the light hero, results as hairline-separated rows. */
+
+.jk-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  width: min(100%, 640px);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: var(--jk-white);
+  border: 1.5px solid var(--jk-steel);
+  transition: border-color var(--t-base) var(--ease-hover), box-shadow var(--t-base) var(--ease-hover);
+}
+.jk-search:focus-within { border-color: var(--jk-blue); box-shadow: 0 0 0 3px rgba(var(--jk-blue-rgb), 0.18); }
+.jk-search__icon { width: 1.3rem; height: 1.3rem; color: var(--jk-blue); flex: none; }
+.jk-search__input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch);
+  border: 0;
+  background: transparent;
+  font-size: 1.0625rem;
+  color: var(--jk-midnight);
+}
+.jk-search__input::placeholder { color: var(--jk-slate); opacity: 1; }
+.jk-search__input:focus { outline: none; }
+.jk-search__submit { flex: none; }
+
+.jk-results { padding-top: var(--sp-8); }
+.jk-results__count { margin-bottom: var(--sp-3); color: var(--jk-slate); font-weight: 500; }
+.jk-results__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--jk-hairline-light); }
+.jk-results__item { border-bottom: 1px solid var(--jk-hairline-light); }
+.jk-results__link {
+  position: relative;
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-6) var(--sp-3) 0;
+  text-decoration: none;
+  color: var(--jk-slate);
+}
+.jk-results__title { font-family: var(--jk-font-display); font-weight: 800; text-transform: uppercase; font-size: var(--fs-h3); color: var(--jk-blue); line-height: 1.05; }
+.jk-results__excerpt { max-width: 70ch; }
+.jk-results__arrow {
+  position: absolute;
+  right: var(--sp-1);
+  top: 50%;
+  margin-top: -0.6rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--jk-blue);
+  transition: transform var(--t-base) var(--ease-lux);
+}
+.jk-results__link:is(:hover, :focus-visible) .jk-results__arrow { transform: translate3d(6px, 0, 0); }
+.jk-results__link:is(:hover, :focus-visible) .jk-results__title { color: var(--jk-blue-500); }
+.jk-results__empty { display: grid; gap: var(--sp-4); justify-items: start; }
+.jk-results__pages { margin-top: var(--sp-4); }
+
+/* Phones: centred (operator 2026-11-14). The arrow keeps its right edge, so each row is
+   padded equally on both sides to keep the text centred. */
+@media (max-width: 767px) {
+  .jk-search { margin-inline: auto; }
+  .jk-results__link { padding-inline: var(--sp-6); justify-items: center; }
+  .jk-results__excerpt { margin-inline: auto; }
+  .jk-results__empty { justify-items: center; }
+}

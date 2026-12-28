@@ -1,0 +1,55 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "jk-main-page",
+      "settings": {
+        "eyebrow": "Snow removal · Strathcona County",
+        "align": "center"
+      }
+    },
+    "contact": {
+      "type": "jk-contact",
+      "settings": {
+        "anchor": "quote",
+        "surface": "ice",
+        "eyebrow": "",
+        "heading": "Don't Let Snow Slow You Down This Winter",
+        "body": "<p>Whether you need dependable acreage snow removal or professional commercial snow clearing, we're here to help.</p><p>Contact us for a quote and let's get your property winter-ready.</p>",
+        "area_link": "#service-area",
+        "form_heading": "",
+        "form_mode": "choose",
+        "label_acreage": "Acreage / Residential",
+        "label_commercial": "Commercial / Business",
+        "service_acreage": "Acreage / Residential snow removal quote",
+        "service_commercial": "Commercial / Business snow removal quote"
+      }
+    },
+    "area": {
+      "type": "jk-service-area",
+      "settings": {
+        "source": "site",
+        "heading": "Service Area",
+        "intro": "Our service area includes:",
+        "footnote": "Don't see your location listed? Get in touch to find out if we service your area.",
+        "footnote_link_text": "Get in touch",
+        "anchor": "service-area",
+        "show_marquee": true,
+        "speed": 45
+      }
+    }
+  },
+  "order": [
+    "main",
+    "contact",
+    "area"
+  ]
+}

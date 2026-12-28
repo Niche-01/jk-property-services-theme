@@ -1,0 +1,346 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "jk-hero",
+      "settings": {
+        "variant": "inner",
+        "tone": "night",
+        "fallback": "jk-commercial-night-wide",
+        "focal": "70% 60%",
+        "photo_wide": "right",
+        "focal_wide": "100% 60%",
+        "image_alt": "Business snow removal truck plowing a parking lot during heavy snowfall",
+        "eyebrow": "Business snow removal",
+        "heading_before": "Keep Your Business Moving",
+        "heading_highlight": "All Winter Long",
+        "heading_after": "",
+        "subheading": "",
+        "primary_label": "Get a Quote",
+        "primary_link": "#quote",
+        "show_call": true,
+        "secondary_label": "",
+        "secondary_link": "#quote"
+      }
+    },
+    "proof": {
+      "type": "jk-proof",
+      "settings": {
+        "show_section": false,
+        "label": "Why customers trust us",
+        "surface": "white"
+      }
+    },
+    "intro": {
+      "type": "jk-intro",
+      "blocks": {
+        "p1": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>Snow and ice can create challenges for businesses, employees, customers, and deliveries. A poorly maintained parking lot or access road can impact your daily operations and create unnecessary safety concerns.</p>"
+          }
+        },
+        "p2": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>Our commercial snow removal services help businesses and property managers maintain accessible, professional-looking properties throughout the winter.</p>"
+          }
+        },
+        "p3": {
+          "type": "paragraph",
+          "settings": {
+            "text": "<p>Whether you manage a small commercial lot or a large industrial property, we can discuss a snow removal plan that works for your operation.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "surface": "ice",
+        "heading": "",
+        "label": "About commercial snow removal",
+        "show_image": true,
+        "fallback": "jk-home-night-plow",
+        "focal": "62% 60%",
+        "image_alt": "Plow truck clearing a commercial lot at night"
+      }
+    },
+    "properties": {
+      "type": "jk-feature-grid",
+      "blocks": {
+        "f1": {
+          "type": "item",
+          "settings": {
+            "icon": "gas-pump",
+            "title": "Gas stations"
+          }
+        },
+        "f2": {
+          "type": "item",
+          "settings": {
+            "icon": "storefront",
+            "title": "Mall parking lots"
+          }
+        },
+        "f3": {
+          "type": "item",
+          "settings": {
+            "icon": "buildings",
+            "title": "Business complex parking lots"
+          }
+        },
+        "f4": {
+          "type": "item",
+          "settings": {
+            "icon": "warehouse",
+            "title": "Industrial equipment storage lots"
+          }
+        },
+        "f5": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Delivery truck access"
+          }
+        },
+        "f6": {
+          "type": "item",
+          "settings": {
+            "icon": "road-horizon",
+            "title": "Access roads"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Properties We Clear",
+        "surface": "night"
+      }
+    },
+    "why": {
+      "type": "jk-why-choose",
+      "blocks": {
+        "r1": {
+          "type": "reason",
+          "settings": {
+            "icon": "tractor",
+            "title": "Specialized Property Experience",
+            "text": "We understand the demands of clearing large acreages and commercial properties."
+          }
+        },
+        "r2": {
+          "type": "reason",
+          "settings": {
+            "icon": "snowflake",
+            "title": "Reliable Winter Service",
+            "text": "Dependable snow clearing to help keep your property accessible throughout the season."
+          }
+        },
+        "r3": {
+          "type": "reason",
+          "settings": {
+            "icon": "chats",
+            "title": "Service You Can Count On",
+            "text": "Professional, straightforward communication and a commitment to customer satisfaction."
+          }
+        },
+        "r4": {
+          "type": "reason",
+          "settings": {
+            "icon": "sliders",
+            "title": "Customized Snow Removal",
+            "text": "Solutions tailored to your property's size, layout, and snow removal needs."
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {
+        "heading": "Why Choose Us?",
+        "lead": "The Right Equipment. Reliable Service. Peace of Mind.",
+        "body": "<p>Choosing the right snow removal company makes all the difference during an Alberta winter. We understand that every property has different requirements, and we take pride in providing service that gets the job done properly.</p>",
+        "closing": "We provide acreage and commercial snow removal services throughout Sherwood Park and surrounding communities."
+      }
+    },
+    "logos": {
+      "type": "jk-logo-marquee",
+      "settings": {
+        "show_section": false,
+        "heading": "Trusted by Local Businesses",
+        "speed": 40
+      }
+    },
+    "testimonials": {
+      "type": "jk-testimonials",
+      "settings": {
+        "show_section": false,
+        "heading": "What Our Customers Say",
+        "interval": 7,
+        "surface": "white"
+      }
+    },
+    "area": {
+      "type": "jk-service-area",
+      "blocks": {
+        "t1": {
+          "type": "town",
+          "settings": {
+            "name": "Sherwood Park"
+          }
+        },
+        "t2": {
+          "type": "town",
+          "settings": {
+            "name": "Strathcona County"
+          }
+        },
+        "t3": {
+          "type": "town",
+          "settings": {
+            "name": "Ardrossan"
+          }
+        },
+        "t4": {
+          "type": "town",
+          "settings": {
+            "name": "Fort Saskatchewan"
+          }
+        },
+        "t5": {
+          "type": "town",
+          "settings": {
+            "name": "Beaumont"
+          }
+        },
+        "t6": {
+          "type": "town",
+          "settings": {
+            "name": "Leduc County"
+          }
+        },
+        "t7": {
+          "type": "town",
+          "settings": {
+            "name": "Edmonton and surrounding rural areas"
+          }
+        },
+        "t8": {
+          "type": "town",
+          "settings": {
+            "name": "Nearby acreage communities"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8"
+      ],
+      "settings": {
+        "source": "site",
+        "heading": "Service Area",
+        "intro": "Our service area includes:",
+        "footnote": "Don't see your location listed? Get in touch to find out if we service your area.",
+        "footnote_link_text": "Get in touch",
+        "anchor": "service-area",
+        "show_marquee": true,
+        "speed": 45
+      }
+    },
+    "quote": {
+      "type": "jk-quote",
+      "settings": {
+        "anchor": "quote",
+        "heading": "Don't Let Snow On Commercial Property Slow You Down This Winter",
+        "body": "<p>Get ahead of the next snowfall and arrange your winter snow removal service today.</p><p>Contact us for a quote and let's get your property winter-ready.</p>",
+        "show_call": true,
+        "call_label": "Call",
+        "form_mode": "commercial",
+        "form_tag": "Commercial / business quote",
+        "label_acreage": "Acreage / Residential",
+        "label_commercial": "Commercial / Business",
+        "service_acreage": "Acreage / Residential snow removal quote",
+        "service_commercial": "Commercial / Business snow removal quote"
+      }
+    },
+    "steps": {
+      "type": "jk-steps",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "title": "Quote",
+            "text": "<p>Simply contact us with your property location, approximate size, and snow removal requirements.</p>"
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "title": "Site visit",
+            "text": "<p>We’re also willing to visit your location to get a better understanding of what is required.</p>"
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "title": "Seasonal plan",
+            "text": "<p>Contact us to discuss seasonal snow removal arrangements and find a service plan that works for your property.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "settings": {
+        "show_section": false,
+        "surface": "ice",
+        "eyebrow": "",
+        "heading": "How It Works",
+        "intro": "",
+        "anchor": "how-it-works"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "proof",
+    "intro",
+    "properties",
+    "why",
+    "steps",
+    "logos",
+    "testimonials",
+    "area",
+    "quote"
+  ]
+}

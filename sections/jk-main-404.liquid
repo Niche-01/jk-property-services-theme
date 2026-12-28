@@ -1,0 +1,52 @@
+{%- comment -%}
+  404 (spec §4.5, motion §6.4): heavy snowfall over the night photo; h1 word reveal;
+  buttons rise. The LCP here is the photo (eager), which is never inside a reveal.
+  Copy is ours ([Claude] in the spec) and editable.
+{%- endcomment -%}
+{{ 'jk-section-hero.css' | asset_url | stylesheet_tag }}
+{%- assign s = section.settings -%}
+<section class="jk-hero jk-hero--inner jk-hero--night jk-404" data-hero data-ambient aria-labelledby="{{ section.id }}-title">
+  <div class="jk-hero__media" data-parallax="0.3">
+    <div class="jk-hero__photo jk-kenburns" style="--kb-origin: 70% 60%;">
+      {%- render 'jk-responsive-image',
+        image: s.image,
+        fallback: 'jk-commercial-night-wide',
+        alt: s.image_alt,
+        sizes: '100vw',
+        class: 'jk-hero__img',
+        eager: true
+      -%}
+    </div>
+  </div>
+  <div class="jk-hero__scrim" aria-hidden="true"></div>
+  {%- render 'jk-ambient', variant: 'grain' -%}
+  {%- render 'jk-snowfall', count: 44, mobile: 16, layer: 'far', tone: 'night', seed: 61 -%}
+  {%- render 'jk-snowfall', count: 16, mobile: 6, layer: 'near', tone: 'night', seed: 67 -%}
+
+  <div class="jk-container jk-hero__content">
+    <h1 class="jk-hero__title" id="{{ section.id }}-title" data-split>{{ s.heading | escape }}</h1>
+    {%- if s.body != blank -%}
+      <p class="jk-hero__sub" data-reveal="rise">{{ s.body | escape }}</p>
+    {%- endif -%}
+    <div class="jk-btn-row jk-btn-row--stack-mobile jk-hero__actions" data-reveal="rise">
+      <a class="jk-btn jk-btn--ghost" href="{{ routes.root_url }}">{{ s.home_label | escape }}</a>
+      <a class="jk-btn jk-btn--primary" href="{{ routes.root_url }}{{ settings.quote_anchor | default: '#quote' }}">{{ settings.quote_label | default: 'Get a Quote' | escape }}</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "404 page",
+  "tag": "div",
+  "class": "jk-shopify-404",
+  "enabled_on": { "templates": ["404"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "This page got buried." },
+    { "type": "text", "id": "body", "label": "Text", "default": "The page you're looking for isn't here. Let's get you back on clear ground." },
+    { "type": "text", "id": "home_label", "label": "Home button label", "default": "Back to Home" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "image_alt", "label": "Photo description", "default": "Snow plow truck in a lot during heavy snowfall at night" }
+  ]
+}
+{% endschema %}

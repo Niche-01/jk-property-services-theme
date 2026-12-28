@@ -1,0 +1,45 @@
+/* Light page hero (generic page, search) + rich-text body + Shopify policy pages.
+   The fixed header sits over this hero, so its top padding clears the header. */
+
+.jk-page-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: calc(var(--header-h-mobile) + var(--sp-12)) 0 var(--sp-8);
+}
+@media (min-width: 1024px) { .jk-page-hero { padding-top: calc(48px + var(--header-h) + var(--sp-12)); } }
+.jk-page-hero .jk-snow { opacity: 0.9; }
+.jk-page-hero__inner { position: relative; z-index: var(--z-base); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.jk-page-hero__title-wrap { position: relative; width: fit-content; max-width: 100%; }
+.jk-page-hero__title { font-size: var(--fs-h1); max-width: 18em; }
+.jk-page-hero__rule { width: min(160px, 40%); height: 2px; background: var(--jk-blue); }
+
+/* Frost sheet on a light hero: the same LCP-safe entrance as the photo heroes
+   (keyframes live in jk-section-hero.css, which is not loaded here, so restated). */
+html.jk-motion-on .jk-page-hero [data-frost-sheet]::after {
+  content: '';
+  position: absolute;
+  /* Edges pulled in to the painted text (--frost-trim / --frost-trim-l, jkFitFrost in theme.liquid). */
+  inset: -0.12em calc(var(--frost-trim, 0px) - 0.3em) -0.12em calc(var(--frost-trim-l, 0px) - 0.3em);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, rgba(var(--jk-frost-rgb), 0.55), rgba(var(--jk-frost-rgb), 0.75));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform-origin: right center;
+  pointer-events: none;
+  animation: jk-page-frost calc(900ms * var(--motion-scale)) var(--ease-plow) 200ms both;
+}
+@keyframes jk-page-frost { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+.jk-page { padding-top: var(--sp-8); }
+
+/* Phones: centred (operator 2026-11-14). Every width: the "Centre" setting (Contact page,
+   operator 2026-11-15, so the title lines up over the centred contact panel). */
+.jk-page-hero--center { text-align: center; }
+.jk-page-hero--center .jk-page-hero__inner { justify-items: center; }
+.jk-page-hero--center .jk-page-hero__rule { margin-inline: auto; }
+@media (max-width: 767px) {
+  .jk-page-hero { text-align: center; }
+  .jk-page-hero__inner { justify-items: center; }
+  .jk-page-hero__rule { margin-inline: auto; }
+}

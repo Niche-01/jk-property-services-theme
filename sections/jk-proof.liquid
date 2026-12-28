@@ -1,0 +1,128 @@
+{%- comment -%}
+  Proof strip (audit UX-01, 2026-11-15): a slim band directly under the hero with the
+  facts that win a quote: Google rating, insurance / WCB, years operating or properties
+  served. SHIPS HIDDEN: "Show section" off, zero blocks (CLAUDE.md rule 4: no rating,
+  insurance status or count is invented). It renders nothing until it is switched on AND
+  has at least one block; each block is one fact the client has confirmed
+  (docs/OPEN-ITEMS.md #23-25).
+  Blocks: rating (score + review count, stars, links to the Google Business Profile in
+  Theme settings) | fact (icon + short line, e.g. a confirmed insurance / WCB status).
+  Motion (§6.4): ambient = a slow frost sheen along the band; entrance = items rise on
+  a 90ms stagger, stars light in sequence; hover = the rating link lifts.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign facts = section.blocks
+-%}
+{%- if s.show_section and facts.size > 0 -%}
+{{ 'jk-section-proof.css' | asset_url | stylesheet_tag }}
+<section
+  class="jk-proof jk-surface--{{ s.surface | default: 'white' }}"
+  data-jk-section="proof"
+  data-ambient
+  aria-label="{{ s.label | default: 'Why customers trust us' | escape }}"
+>
+  <span class="jk-proof__sheen" aria-hidden="true"></span>
+  <div class="jk-container">
+    <ul class="jk-proof__list" role="list" data-stagger="90">
+      {%- for block in facts -%}
+        {%- assign b = block.settings -%}
+        <li class="jk-proof__item" data-reveal="rise" {{ block.shopify_attributes }}>
+          {%- case block.type -%}
+            {%- when 'rating' -%}
+              {%- assign score = b.score | strip -%}
+              {%- assign stars = score | plus: 0 | round -%}
+              {%- capture rating_inner -%}
+                <span class="jk-proof__stars" role="img" aria-label="{{ 'proof.rating_aria' | t: score: score }}">
+                  {%- for i in (1..5) -%}
+                    <svg class="jk-icon jk-proof__star{% if i <= stars %} is-on{% endif %}" style="--si: {{ forloop.index0 }};" aria-hidden="true" focusable="false"><use href="#i-star-fill"/></svg>
+                  {%- endfor -%}
+                </span>
+                <span class="jk-proof__text">
+                  <span class="jk-proof__big">{{ score | escape }}</span>
+                  <span class="jk-proof__small">{{ b.source | default: 'Google' | escape }}{% if b.count != blank %} · {{ 'proof.reviews' | t: count: b.count }}{% endif %}</span>
+                </span>
+              {%- endcapture -%}
+              {%- if settings.google_business_url != blank -%}
+                <a class="jk-proof__fact jk-proof__fact--link" href="{{ settings.google_business_url }}" target="_blank" rel="noopener">
+                  {{ rating_inner }}<span class="jk-visually-hidden"> ({{ 'general.opens_new_window' | t }})</span>
+                </a>
+              {%- else -%}
+                <span class="jk-proof__fact">{{ rating_inner }}</span>
+              {%- endif -%}
+            {%- else -%}
+              <span class="jk-proof__fact">
+                <span class="jk-proof__icon" aria-hidden="true">{%- render 'jk-icon', name: b.icon -%}</span>
+                <span class="jk-proof__text">
+                  {%- if b.title != blank -%}<span class="jk-proof__big">{{ b.title | escape }}</span>{%- endif -%}
+                  {%- if b.text != blank -%}<span class="jk-proof__small">{{ b.text | escape }}</span>{%- endif -%}
+                </span>
+              </span>
+          {%- endcase -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Proof strip",
+  "tag": "div",
+  "class": "jk-shopify-proof",
+  "enabled_on": { "templates": ["index", "page"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "paragraph", "content": "Only add facts the business can stand behind: a real Google rating, a confirmed insurance or WCB status, real years in business. The strip stays hidden until it is switched on and has at least one fact." },
+    { "type": "checkbox", "id": "show_section", "label": "Show section", "default": false },
+    { "type": "text", "id": "label", "label": "Name for screen readers", "default": "Why customers trust us" },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "Background",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "ice", "label": "Ice" }
+      ],
+      "default": "white"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "rating",
+      "name": "Google rating",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "score", "label": "Rating", "info": "As shown on the Google Business Profile, e.g. 4.9. Links to the profile set in Theme settings > Business info." },
+        { "type": "text", "id": "count", "label": "Number of reviews", "info": "e.g. 37" },
+        { "type": "text", "id": "source", "label": "Source", "default": "Google" }
+      ]
+    },
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "shield-check", "label": "Shield (insured / WCB)" },
+            { "value": "check-circle", "label": "Check" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "tractor", "label": "Tractor" },
+            { "value": "buildings", "label": "Buildings" },
+            { "value": "house-line", "label": "House" },
+            { "value": "snowflake", "label": "Snowflake" }
+          ],
+          "default": "shield-check"
+        },
+        { "type": "text", "id": "title", "label": "Main line", "info": "Short and confirmed, e.g. the insurance or WCB status." },
+        { "type": "text", "id": "text", "label": "Small line" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Proof strip" } ]
+}
+{% endschema %}

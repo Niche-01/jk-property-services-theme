@@ -1,0 +1,170 @@
+{%- comment -%}
+  Testimonials (Specifications doc). SHIPS HIDDEN: "Show section" off, zero blocks
+  (CLAUDE.md rule 4). Renders nothing at all, not even the heading, unless it is switched
+  on AND has at least one block. Sample content exists only in the dev harness.
+  <= 3 quotes: a staggered grid. > 3: a carousel that auto-advances every 7s, pauses on
+  hover/focus, inactive slides inert + aria-hidden, dots use aria-current, and aria-live is
+  "off" while auto-playing ("polite" once the visitor takes control).
+  Review JSON-LD is attached to the sitewide LocalBusiness (same @id), only when shown.
+  Live: drifting frost quotation mark, mesh, stars twinkle in sequence.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign quotes = section.blocks | where: 'type', 'testimonial'
+  assign count = quotes.size
+  assign mode = 'grid'
+  if count > 3
+    assign mode = 'carousel'
+  endif
+-%}
+{%- if s.show_section and count > 0 -%}
+{{ 'jk-section-testimonials.css' | asset_url | stylesheet_tag }}
+<section
+  class="jk-section jk-quotes jk-surface--{{ s.surface | default: 'white' }}"
+  data-jk-section="testimonials"
+  data-ambient
+  aria-labelledby="{{ section.id }}-heading"
+>
+  {%- render 'jk-ambient', variant: 'mesh' -%}
+  <span class="jk-quotes__mark" aria-hidden="true">“</span>
+  <div class="jk-container">
+    <h2 class="jk-quotes__heading" id="{{ section.id }}-heading" data-split>{{ s.heading | escape }}</h2>
+
+    <jk-testimonials class="jk-quotes__wrap jk-quotes__wrap--{{ mode }}" data-mode="{{ mode }}" data-interval="{{ s.interval | default: 7 }}"{% if mode == 'carousel' %} data-reveal="rise"{% endif %}>
+      <div class="jk-quotes__viewport">
+        <ul class="jk-quotes__track" role="list" data-stagger="120" aria-live="{% if mode == 'carousel' %}off{% else %}polite{% endif %}" data-quotes-track>
+          {%- for block in quotes -%}
+            {%- assign b = block.settings -%}
+            <li class="jk-quotes__item"{% if mode == 'grid' %} data-reveal="rise"{% endif %} data-quote-slide {% if mode == 'carousel' %}aria-roledescription="slide" aria-label="{{ 'accessibility.carousel_slide' | t: index: forloop.index, count: count }}"{% endif %} {{ block.shopify_attributes }}>
+              <figure class="jk-quotes__card">
+                {%- assign rating = b.rating | plus: 0 -%}
+                {%- if rating > 0 -%}
+                  <p class="jk-quotes__stars" role="img" aria-label="{{ 'accessibility.rating' | t: rating: rating }}">
+                    {%- for i in (1..5) -%}
+                      <svg class="jk-icon jk-quotes__star{% if i <= rating %} is-on{% endif %}" style="--star-i: {{ i }};" aria-hidden="true" focusable="false"><use href="#i-star{% if i <= rating %}-fill{% endif %}"/></svg>
+                    {%- endfor -%}
+                  </p>
+                {%- endif -%}
+                <blockquote class="jk-quotes__text"><p>“{{ b.quote | escape }}”</p></blockquote>
+                <figcaption class="jk-quotes__by">
+                  <span class="jk-quotes__name">{{ b.name | escape }}</span>
+                  {%- if b.location != blank -%}<span class="jk-quotes__where">{{ b.location | escape }}</span>{%- endif -%}
+                </figcaption>
+              </figure>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+
+      {%- if mode == 'carousel' -%}
+        <div class="jk-quotes__dots" role="group" aria-label="{{ 'accessibility.testimonials_label' | t }}">
+          {%- for block in quotes -%}
+            <button class="jk-quotes__dot" type="button" data-quote-dot="{{ forloop.index0 }}" aria-label="{{ 'accessibility.carousel_slide' | t: index: forloop.index, count: count }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </jk-testimonials>
+  </div>
+
+  {%- comment -%} Review structured data, attached to the sitewide LocalBusiness by @id. {%- endcomment -%}
+  {%- liquid
+    assign rated = 0
+    assign rating_sum = 0
+    for block in quotes
+      assign r = block.settings.rating | plus: 0
+      if r > 0
+        assign rated = rated | plus: 1
+        assign rating_sum = rating_sum | plus: r
+      endif
+    endfor
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "@id": {{ shop.url | append: '/#business' | json }},
+      "name": {{ settings.business_name | default: shop.name | json }},
+      "review": [
+        {%- for block in quotes -%}
+          {%- assign b = block.settings -%}
+          {%- assign r = b.rating | plus: 0 -%}
+          {
+            "@type": "Review",
+            "author": { "@type": "Person", "name": {{ b.name | json }} },
+            "reviewBody": {{ b.quote | json }}
+            {%- if r > 0 -%},
+            "reviewRating": { "@type": "Rating", "ratingValue": {{ r }}, "bestRating": 5, "worstRating": 1 }
+            {%- endif %}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+      {%- if rated > 0 -%},
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ rating_sum | times: 1.0 | divided_by: rated | round: 1 }},
+        "reviewCount": {{ rated }},
+        "bestRating": 5,
+        "worstRating": 1
+      }
+      {%- endif %}
+    }
+  </script>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "div",
+  "class": "jk-shopify-testimonials",
+  "enabled_on": { "templates": ["index", "page"] },
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_section",
+      "label": "Show section",
+      "info": "Off at launch. Add at least one testimonial, then tick this. Nothing is shown until both are done.",
+      "default": false
+    },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What Our Customers Say" },
+    { "type": "range", "id": "interval", "label": "Carousel speed (4+ testimonials)", "min": 5, "max": 12, "step": 1, "unit": "s", "default": 7 },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "Background",
+      "options": [
+        { "value": "white", "label": "White" },
+        { "value": "ice", "label": "Ice" }
+      ],
+      "default": "white"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "textarea", "id": "quote", "label": "Quote", "info": "Keep it short: two or three lines read best." },
+        { "type": "text", "id": "name", "label": "Name" },
+        { "type": "text", "id": "location", "label": "Who and where", "info": "e.g. Acreage owner, Ardrossan" },
+        {
+          "type": "select",
+          "id": "rating",
+          "label": "Star rating",
+          "options": [
+            { "value": "0", "label": "No stars" },
+            { "value": "5", "label": "5" },
+            { "value": "4", "label": "4" },
+            { "value": "3", "label": "3" },
+            { "value": "2", "label": "2" },
+            { "value": "1", "label": "1" }
+          ],
+          "default": "0"
+        }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Testimonials" } ]
+}
+{% endschema %}

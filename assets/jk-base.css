@@ -1,0 +1,385 @@
+/* JK Property Services — base: reset, surfaces, type, layout, buttons, focus.
+   Mobile first (375px), scaled up at 768 / 990 / 1440. Token colours only. */
+
+/* ------------------------------------------------------------------ reset */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h-mobile) + var(--sp-2)); }
+body, h1, h2, h3, h4, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+img, picture, svg, video { display: block; max-width: 100%; }
+img { height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+@media (min-width: 990px) { html { scroll-padding-top: calc(var(--header-h) + var(--sp-3)); } }
+
+/* --------------------------------------------------------------- surfaces
+   Each band sets local variables; components read only these. */
+body,
+.jk-surface--white {
+  --surface-bg: var(--jk-white);
+  --surface-fg: var(--jk-slate);
+  --surface-heading: var(--jk-blue);
+  --surface-muted: var(--jk-slate);
+  --surface-link: var(--jk-blue-500);
+  --surface-hairline: var(--jk-hairline-light);
+  --surface-card: var(--jk-ice);
+  --focus-color: var(--jk-blue);
+}
+.jk-surface--ice {
+  --surface-bg: var(--jk-ice);
+  --surface-fg: var(--jk-slate);
+  --surface-heading: var(--jk-blue);
+  --surface-muted: var(--jk-slate);
+  --surface-link: var(--jk-blue-500);
+  --surface-hairline: var(--jk-hairline-light);
+  --surface-card: var(--jk-white);
+  --focus-color: var(--jk-blue);
+}
+.jk-surface--night {
+  --surface-bg: var(--jk-midnight);
+  --surface-fg: var(--jk-frost-200);
+  --surface-heading: var(--jk-white);
+  --surface-muted: var(--jk-frost-200);
+  --surface-link: var(--jk-frost);
+  --surface-hairline: var(--jk-hairline-dark);
+  --surface-card: var(--jk-blue-700);
+  --focus-color: var(--jk-frost);
+}
+.jk-surface--blue {
+  --surface-bg: var(--jk-blue);
+  --surface-fg: var(--jk-frost);
+  --surface-heading: var(--jk-white);
+  --surface-muted: var(--jk-frost-200);
+  --surface-link: var(--jk-frost);
+  --surface-hairline: var(--jk-hairline-dark);
+  --surface-card: var(--jk-blue-700);
+  --focus-color: var(--jk-frost);
+}
+[class*='jk-surface--'] { background-color: var(--surface-bg); color: var(--surface-fg); }
+
+/* ------------------------------------------------------------------- body */
+body {
+  min-height: 100dvh;
+  background: var(--surface-bg);
+  color: var(--surface-fg);
+  font-family: var(--jk-font-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body.is-scroll-locked { overflow: hidden; }
+
+/* -------------------------------------------------------------- scrollbar
+   Operator 2026-11-14: a slim brand-blue thumb on an ice track, rounded and inset.
+   WebKit/Blink use the pseudo-elements (setting scrollbar-color there would switch Chrome
+   to its plain standard bar and drop the rounding), so the standard properties are given
+   only to browsers without them (Firefox). */
+::-webkit-scrollbar { width: var(--scrollbar-w); height: var(--scrollbar-w); }
+::-webkit-scrollbar-track { background: var(--jk-ice); }
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--jk-ice);
+  border-radius: var(--radius-pill);
+  background: var(--jk-blue);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--jk-blue-500); }
+::-webkit-scrollbar-corner { background: var(--jk-ice); }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--jk-blue) var(--jk-ice); }
+}
+/* Scroll panes inside components (the quote popup's form): thinner, on white. */
+.jk-qm__body::-webkit-scrollbar { width: var(--scrollbar-w-inner); }
+.jk-qm__body::-webkit-scrollbar-track { background: var(--jk-white); }
+.jk-qm__body::-webkit-scrollbar-thumb { border-color: var(--jk-white); background: var(--jk-steel); }
+.jk-qm__body::-webkit-scrollbar-thumb:hover { background: var(--jk-blue); }
+
+/* ------------------------------------------------------------- typography */
+h1, h2, h3, .jk-display {
+  font-family: var(--jk-font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-display);
+  color: var(--surface-heading);
+  text-wrap: balance;
+}
+h1, .jk-h1 { font-size: var(--fs-h1); }
+h2, .jk-h2 { font-size: var(--fs-h2); }
+h3, .jk-h3 { font-size: var(--fs-h3); font-weight: 800; line-height: 1.05; }
+.jk-hero-title { font-size: var(--fs-hero); }
+
+/* Reading measure for running text only. List items are often layout (cards, panels,
+   nav), so only list items inside rich text get it. */
+p, dd, .jk-rte li { max-width: var(--measure); }
+.jk-lead { font-size: var(--fs-lead); line-height: 1.55; color: var(--surface-heading); font-weight: 500; }
+.jk-muted { color: var(--surface-muted); }
+/* Small text never drops below 16px on phones (CLAUDE.md rule 6). */
+.jk-small { font-size: 1rem; }
+@media (min-width: 768px) { .jk-small { font-size: var(--fs-small); } }
+
+/* Tracked uppercase: one of exactly three places (eyebrows, desktop nav, footer titles). */
+.jk-eyebrow {
+  display: inline-block;
+  font-family: var(--jk-font-body);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--ls-tracked);
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--surface-heading);
+}
+
+a:not([class]) {
+  color: var(--surface-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-fast) var(--ease-hover);
+}
+a:not([class]):hover { text-decoration-thickness: 2px; }
+
+.jk-rte > * + * { margin-top: 1em; }
+.jk-rte h2, .jk-rte h3 { margin-top: 1.6em; }
+.jk-rte ul, .jk-rte ol { padding-left: 1.25em; }
+
+/* ----------------------------------------------------------------- layout */
+.jk-container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.jk-section {
+  position: relative;
+  padding-block: var(--section-pad);
+  overflow-x: clip;            /* ambient layers bleed past the edge; content never does */
+  isolation: isolate;
+}
+.jk-section > .jk-container { position: relative; z-index: var(--z-base); }
+.jk-stack > * + * { margin-top: var(--stack-gap, var(--sp-3)); }
+
+/* ------------------------------------------------------------ a11y utils */
+.jk-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.jk-skip-link {
+  position: fixed;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  z-index: var(--z-progress);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--jk-white);
+  color: var(--jk-blue);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease-hover);
+}
+.jk-skip-link:focus { transform: translateY(0); }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------------------------------------------------------------- icons */
+.jk-icon { width: 1.25em; height: 1.25em; flex: none; }
+.jk-icon--duo .jk-duo { opacity: 0.22; }
+
+/* ---------------------------------------------------------------- buttons
+   Primary = amber beacon (act-now only, §1.7). Ghost = outline with frost wipe.
+   The shine sweep and fill wipe are transform-only pseudo layers. */
+.jk-btn {
+  --btn-fg: var(--surface-heading);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-height: var(--touch);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  font-family: var(--jk-font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--btn-fg);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform var(--dur-fast) var(--ease-hover), border-color var(--dur-fast) var(--ease-hover), color var(--dur-fast) var(--ease-hover);
+}
+.jk-btn:active { transform: scale(0.98); transition-duration: 120ms; }
+.jk-btn .jk-icon { width: 1.15em; height: 1.15em; }
+
+.jk-btn--primary {
+  --btn-fg: var(--jk-midnight);
+  background: var(--jk-beacon);
+}
+.jk-btn--primary::after {                     /* shine sweep */
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(var(--jk-white-rgb), 0.55), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+  z-index: -1;
+}
+@media (hover: hover) {
+  .jk-btn--primary:hover::after { transform: translateX(330%) skewX(-18deg); transition: transform 700ms var(--ease-lux); }
+}
+
+.jk-btn--ghost {
+  --btn-fg: var(--surface-heading);
+  border-color: currentColor;
+  background: transparent;
+}
+.jk-btn--ghost::before {                      /* frost fill wipes in from the left */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--jk-frost);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-lux);
+  z-index: -1;
+}
+@media (hover: hover) {
+  .jk-btn--ghost:hover { color: var(--jk-blue); border-color: var(--jk-frost); }
+  .jk-btn--ghost:hover::before { transform: scaleX(1); }
+}
+.jk-btn--block { width: 100%; }
+
+/* Call button beacon dot (amber, allowed: the call button, §1.7). Pulse lives in jk-motion.css. */
+.jk-beacon-dot {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--jk-beacon);
+}
+
+.jk-btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+@media (max-width: 479px) {
+  .jk-btn-row--stack-mobile { flex-direction: column; align-items: stretch; }
+  .jk-btn-row--stack-mobile .jk-btn { width: 100%; }
+}
+
+/* --------------------------------------------------------- phones: centred
+   Operator 2026-11-14: on phones every section's content is centred (the menu drawer and
+   the quote form's fields are not). Text alignment lives here once; layouts that text-align
+   cannot move (flex rows, grids, max-width blocks) are centred in each section's own CSS
+   under the same breakpoint. */
+@media (max-width: 767px) {
+  .jk-section, .jk-footer { text-align: center; }
+  /* Paragraphs carry a max measure; centre the block too, not just its lines. */
+  :is(.jk-section, .jk-footer) p { margin-inline: auto; }
+  .jk-btn-row { justify-content: center; }
+  .jk-eyebrow { margin-inline: auto; }
+}
+
+/* Text link with the frost/blue underline wipe (nav, footer). */
+.jk-link-wipe {
+  position: relative;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+.jk-link-wipe::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 0.7rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-lux);
+}
+@media (hover: hover) { .jk-link-wipe:hover::after { transform: scaleX(1); } }
+.jk-link-wipe[aria-current='page']::after { transform: scaleX(1); }
+
+/* ------------------------------------------------------------ logo
+   Operator 2026-11-15 (manager feedback): no plate. The wrapper (still .jk-plate, so section
+   CSS keeps working) is transparent; on dark surfaces the logo shows as the reversed
+   white-line version, in the header it swaps to the client's original navy logo over light
+   backgrounds. See snippets/jk-logo.liquid. The supplied logo file is never modified. */
+.jk-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 4px;                       /* room for the focus ring around the linked logo */
+  border-radius: var(--radius-sm);
+}
+.jk-plate__pic { display: contents; }
+.jk-plate__logo { width: 112px; height: auto; }
+.jk-plate--auto .jk-plate__logo--color { display: none; }
+
+/* --------------------------------------------------------------- media */
+.jk-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--jk-blue);
+}
+.jk-media img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Custom elements are inline by default; every jk-* component is a block. */
+jk-quote-form, jk-testimonials, jk-gallery, jk-accordion { display: block; }
+
+/* ------------------------------------------------- rich text + Shopify policy pages
+   Policy pages (/policies/privacy-policy, linked under every form and in the footer)
+   are rendered by Shopify into content_for_layout with its own markup, so their styling
+   lives here in base, not in a section stylesheet. */
+.jk-page__body,
+.shopify-policy__body .rte { max-width: 72ch; }
+.jk-rte h2, .shopify-policy__body h2 { font-size: var(--fs-h3); margin-top: 2em; }
+.jk-rte h3, .shopify-policy__body h3 { font-size: 1.25rem; margin-top: 1.6em; }
+.jk-rte p + p, .jk-rte ul, .jk-rte ol,
+.shopify-policy__body p + p, .shopify-policy__body ul, .shopify-policy__body ol { margin-top: 1em; }
+.jk-rte li + li, .shopify-policy__body li + li { margin-top: 0.4em; }
+.jk-rte a, .shopify-policy__body a { color: var(--jk-blue-500); text-underline-offset: 0.2em; }
+.jk-rte img { border-radius: var(--radius-md); margin-block: var(--sp-4); }
+.jk-rte table { width: 100%; border-collapse: collapse; margin-block: var(--sp-3); display: block; overflow-x: auto; }
+.jk-rte th, .jk-rte td { padding: var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--jk-hairline-light); text-align: left; }
+
+body .shopify-policy__container {
+  max-width: calc(72ch + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: calc(var(--header-h-mobile) + var(--sp-12)) var(--gutter) var(--section-pad);
+}
+@media (min-width: 1024px) {
+  body .shopify-policy__container { padding-top: calc(48px + var(--header-h) + var(--sp-12)); }
+}
+body .shopify-policy__title { margin-bottom: var(--sp-6); text-align: left; }
+body .shopify-policy__title h1 { font-size: var(--fs-h1); }
+
+/* Space after rich-text headings (pages and policies). */
+.jk-rte :is(h2, h3) + *, .shopify-policy__body :is(h2, h3) + * { margin-top: 0.6em; }
+
+/* The footer's snow cap is white snow on a dark band. Pages that end on a light section
+   (generic page, search, policies) get a frost cap so it still reads as a snow ridge. */
+body[data-hero-tone='light'] .jk-snowcap { background: var(--jk-frost); }
+
+/* ------------------------------------------------------------------ layout grid
+   The site grid: 12 columns on the container (tokens: --grid-columns, --grid-gap,
+   --grid-aside, --grid-main). Sections place their blocks on its lines from 990px;
+   below that they stack. */
+@media (min-width: 990px) { :root { --grid-gap: var(--sp-4); } }

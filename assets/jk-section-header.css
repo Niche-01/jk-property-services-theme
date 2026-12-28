@@ -1,0 +1,391 @@
+/* Header, logo plate, drawer, sticky mobile bar. Mobile first.
+   States (set by jk-ui.js): .is-scrolled (past 80px), .is-hidden (scrolling down),
+   .is-open (drawer), .is-visible (sticky bar). Only transform/opacity animate. */
+
+.jk-headwrap {
+  --strip-h: 0px;
+  --hd-fg: var(--jk-blue);
+  --focus-color: var(--jk-blue);
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-header);
+  transition: transform var(--t-slow) var(--ease-lux);
+}
+/* Over a dark photo hero, before scrolling: light text. */
+body[data-hero-tone='dark'] .jk-headwrap:not(.is-scrolled) { --hd-fg: var(--jk-white); --focus-color: var(--jk-frost); }
+
+.jk-headwrap.is-scrolled { transform: translate3d(0, calc(var(--strip-h) * -1), 0); }
+.jk-headwrap.is-hidden { transform: translate3d(0, calc(-100% - 24px), 0); }
+
+/* ------------------------------------------------------ utility strip (desktop) */
+.jk-utility { display: none; }
+@media (min-width: 1024px) {
+  .jk-headwrap { --strip-h: 48px; }
+  /* No contacts and no text: the strip is not rendered, so nothing to slide away. */
+  .jk-headwrap:not(:has(.jk-utility)) { --strip-h: 0px; }
+  .jk-utility {
+    display: block;
+    height: var(--strip-h);
+    font-size: var(--fs-small);
+    border-bottom: 1px solid var(--surface-hairline);
+    transition: opacity var(--t-base) var(--ease-lux);
+  }
+  .jk-headwrap.is-scrolled .jk-utility { opacity: 0; }
+  /* Keyboard: tabbing into the folded strip (page scrolled, focus wrapping back to the top)
+     slides it back into view, so the focused link is never off screen at opacity 0. */
+  .jk-headwrap.is-scrolled:has(.jk-utility:focus-within) { transform: none; }
+  .jk-headwrap.is-scrolled .jk-utility:focus-within { opacity: 1; }
+  .jk-utility__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); height: 100%; }
+  .jk-utility__text { color: var(--jk-frost-200); max-width: none; }
+  .jk-utility__list { display: flex; align-items: center; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+  .jk-utility__link {
+    display: inline-flex; align-items: center; gap: var(--sp-1);
+    min-height: 48px;
+    color: var(--jk-frost);
+    text-decoration: none;
+    transition: color var(--t-fast) var(--ease-hover);
+  }
+  .jk-utility__link .jk-icon { width: 1.1em; height: 1.1em; }
+  .jk-utility__link--icon { min-width: 48px; justify-content: center; }
+  .jk-utility__link:hover { color: var(--jk-white); }
+}
+
+/* ------------------------------------------------------------------ the bar */
+.jk-header { padding-top: var(--sp-2); }   /* room for the centred plate's overhang on phones */
+.jk-header__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  height: var(--header-h-mobile);
+  color: var(--hd-fg);
+}
+/* The frosted plate that slides in behind the bar once scrolled. */
+.jk-header__bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--gutter) * 0.5);
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--jk-plate);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--jk-shadow-light), inset 0 0 0 1px rgba(var(--jk-white-rgb), 0.6);
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity var(--t-slow) var(--ease-lux), transform var(--t-slow) var(--ease-lux);
+}
+/* On a light-hero page the bar needs its plate from the start for contrast over content. */
+.jk-headwrap.is-scrolled .jk-header__bar::before { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-transparency: reduce) {
+  .jk-header__bar::before { background: var(--jk-ice); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ------------------------------------------------------------- logo plate
+   Centred on the bar's midline in both states. At rest it is a little taller than the
+   bar (equal overhang above and below); once scrolled it scales from its left-centre so
+   it sits inside the frosted pill with equal space above and below.
+   The plate itself (.jk-plate) is in jk-base.css; the footer uses it too. */
+.jk-header__logo {
+  align-self: center;
+  margin-left: calc(var(--gutter) * -0.25);
+  transform-origin: left center;
+  transition: transform var(--t-slow) var(--ease-lux), box-shadow var(--t-slow) var(--ease-lux);
+}
+.jk-header__logo.jk-breathe { animation-name: jk-plate-breathe; }
+/* Logo version (operator 2026-11-15): white over the dark hero, the client's navy original
+   over light (light-hero pages, and the light frosted pill once scrolled). */
+body[data-hero-tone='light'] .jk-header__logo .jk-plate__logo--white,
+.jk-headwrap.is-scrolled .jk-header__logo .jk-plate__logo--white { display: none; }
+body[data-hero-tone='light'] .jk-header__logo .jk-plate__logo--color,
+.jk-headwrap.is-scrolled .jk-header__logo .jk-plate__logo--color { display: block; }
+@keyframes jk-plate-breathe { from { scale: 1; } to { scale: 1.02; } }
+/* Header logo: 88px on phones, 100px on desktop. Scrolled: 0.7 (plate 56 / 62px tall in
+   a 64 / 72px bar, so 4-5px clear above and below). */
+.jk-header__logo .jk-plate__logo { width: 88px; }
+.jk-headwrap.is-scrolled .jk-header__logo { transform: scale(0.7); box-shadow: none; }
+
+/* --------------------------------------------------------------- desktop nav */
+.jk-header__nav { display: none; }
+.jk-nav { display: flex; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+/* Even spacing (user report 2026-11-15: FAQ -> CONTACT looked ~20px wider than the other gaps).
+   FAQ was the only label narrower than the 48px touch minimum, so min-width padded its box and
+   the slack sat after the word. Now every link carries the same 8px side padding (FAQ reaches
+   48px on its own), and the list gap is 16px less to keep the visual rhythm: 8 + 8 + 8 = 24px
+   between words below 1200px, 8 + 16 + 8 = 32px above. The underline stays under the letters. */
+.jk-header__nav .jk-nav__link {
+  color: var(--hd-fg);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: var(--ls-tracked);          /* tracked uppercase place #2: the desktop nav */
+  text-transform: uppercase;
+  white-space: nowrap;
+  min-width: var(--touch);
+  padding-inline: var(--sp-1);
+  justify-content: center;
+}
+/* Underline under the letters only: inside the padding, and without the trailing tracking. */
+.jk-header__nav .jk-nav__link::after { left: var(--sp-1); right: calc(var(--sp-1) + var(--ls-tracked)); }
+
+/* Dropdown under a nav link (Home > Service Area, FAQ). An ice panel under the bar,
+   opened by the caret button (aria-expanded), by hover with a mouse, or by focus without JS.
+   Enters with opacity + a short drop; reduced motion removes the transition globally. */
+.jk-nav__toggle { display: none; }
+.jk-nav__sub { display: none; margin: 0; padding: 0; list-style: none; }
+.jk-header__nav .jk-nav__item--has-sub { position: relative; display: flex; align-items: center; }
+.jk-header__nav .jk-nav__toggle {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch);             /* 48px touch target */
+  height: var(--touch);
+  margin-left: calc(var(--sp-1) * -1);
+  color: var(--hd-fg);
+  border-radius: var(--radius-sm);
+}
+.jk-header__nav .jk-nav__toggle .jk-icon {
+  width: 14px;
+  height: 14px;
+  transform: rotate(90deg);
+  transition: transform var(--t-base) var(--ease-lux);
+}
+.jk-header__nav .jk-nav__toggle[aria-expanded='true'] .jk-icon { transform: rotate(-90deg); }
+.jk-header__nav .jk-nav__sub {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  left: calc(var(--sp-2) * -1);
+  display: grid;
+  min-width: 220px;
+  padding: var(--sp-1);
+  border-radius: var(--radius-md);
+  background: var(--jk-white);
+  box-shadow: var(--jk-shadow-light);
+  border: 1px solid var(--jk-hairline-light);
+  --focus-color: var(--jk-blue);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity var(--t-base) var(--ease-lux), transform var(--t-base) var(--ease-lux), visibility 0s linear var(--t-base);
+}
+/* A hover bridge so the pointer can cross the gap between the link and the panel. */
+.jk-header__nav .jk-nav__sub::before { content: ''; position: absolute; inset: calc(var(--sp-1) * -1) 0 auto 0; height: var(--sp-1); }
+.jk-header__nav .jk-nav__toggle[aria-expanded='true'] + .jk-nav__sub,
+html:not(.js) .jk-header__nav .jk-nav__item--has-sub:focus-within .jk-nav__sub {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity var(--t-base) var(--ease-lux), transform var(--t-base) var(--ease-lux), visibility 0s;
+}
+@media (hover: hover) {
+  .jk-header__nav .jk-nav__item--has-sub:hover .jk-nav__sub {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity var(--t-base) var(--ease-lux), transform var(--t-base) var(--ease-lux), visibility 0s;
+  }
+  .jk-header__nav .jk-nav__item--has-sub:hover .jk-nav__toggle .jk-icon { transform: rotate(-90deg); }
+}
+.jk-header__nav .jk-nav__sublink {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding-inline: var(--sp-2);
+  border-radius: var(--radius-sm);
+  color: var(--jk-blue);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease-hover), transform var(--t-fast) var(--ease-hover);
+}
+@media (hover: hover) {
+  .jk-header__nav .jk-nav__sublink:hover { background: var(--jk-ice); transform: translate3d(4px, 0, 0); }
+}
+
+.jk-header__actions { display: flex; align-items: center; gap: var(--sp-2); }
+.jk-header__phone {
+  display: none;
+  gap: var(--sp-1);
+  color: var(--hd-fg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.jk-header__phone .jk-icon { width: 1.1em; height: 1.1em; }
+.jk-header__quote { display: none; }
+
+/* --------------------------------------------------------------- hamburger */
+.jk-burger {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: var(--radius-pill);
+  color: var(--hd-fg);
+  background: transparent;
+}
+.jk-burger__lines { position: relative; width: 24px; height: 16px; }
+.jk-burger__lines span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--t-base) var(--ease-lux), opacity var(--t-fast) var(--ease-hover);
+}
+.jk-burger__lines span:nth-child(1) { top: 0; }
+.jk-burger__lines span:nth-child(2) { top: 7px; transform-origin: right center; transform: scaleX(0.7); }
+.jk-burger__lines span:nth-child(3) { top: 14px; }
+.jk-burger[aria-expanded='true'] .jk-burger__lines span:nth-child(1) { transform: translate3d(0, 7px, 0) rotate(45deg); }
+.jk-burger[aria-expanded='true'] .jk-burger__lines span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.jk-burger[aria-expanded='true'] .jk-burger__lines span:nth-child(3) { transform: translate3d(0, -7px, 0) rotate(-45deg); }
+
+@media (min-width: 990px) {
+  .jk-header { padding-top: var(--sp-2); }
+  .jk-header__bar { height: var(--header-h); }
+  .jk-header__bar::before { inset: 0 calc(var(--gutter) * -0.5); }
+  .jk-header__logo .jk-plate__logo { width: 100px; }
+  .jk-header__logo { margin-left: 0; }
+  .jk-headwrap.is-scrolled .jk-header__logo { transform: scale(0.7); }
+  .jk-header__nav { display: block; }
+  .jk-header__quote { display: inline-flex; }
+  .jk-burger { display: none; }
+}
+@media (min-width: 1200px) {
+  .jk-header__phone { display: inline-flex; }
+  .jk-nav { gap: var(--sp-2); }   /* + 2 x 8px link padding = 32px between words */
+}
+/* Operator 2026-11-15: the number was shown twice (strip + bar). With the utility strip
+   on screen, the bar shows only Get a Quote; once scrolled (the strip folds away) a round
+   phone icon button appears beside it. The link keeps its aria-label with the number. */
+@media (min-width: 990px) {
+  .jk-headwrap:has(.jk-utility) .jk-header__phone { display: none; }
+  .jk-headwrap.is-scrolled:has(.jk-utility) .jk-header__phone {
+    display: inline-grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    border: 1.5px solid var(--jk-hairline-light);
+    border-radius: 50%;
+    color: var(--jk-blue);
+    transition: border-color var(--t-fast) var(--ease-hover), transform var(--t-fast) var(--ease-hover);
+  }
+  .jk-headwrap.is-scrolled:has(.jk-utility) .jk-header__phone span { display: none; }
+  .jk-headwrap.is-scrolled:has(.jk-utility) .jk-header__phone::after { content: none; }   /* no underline wipe on the round button */
+  .jk-headwrap.is-scrolled:has(.jk-utility) .jk-header__phone .jk-icon { width: 1.25rem; height: 1.25rem; }
+}
+@media (hover: hover) and (min-width: 990px) {
+  .jk-headwrap.is-scrolled:has(.jk-utility) .jk-header__phone:hover { border-color: var(--jk-blue); transform: translate3d(0, -2px, 0); }
+}
+
+/* ------------------------------------------------------------------- drawer */
+.jk-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: block;
+  overflow: hidden;
+  visibility: hidden;
+  transform: translate3d(100%, 0, 0);
+  transition: transform var(--t-slow) var(--ease-lux), visibility 0s linear var(--t-slow);
+}
+.jk-drawer.is-open {
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--t-slow) var(--ease-lux), visibility 0s;
+}
+@media (min-width: 990px) { .jk-drawer { display: none; } }
+
+.jk-drawer__panel {
+  position: relative;
+  z-index: var(--z-base);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + var(--sp-2)) var(--gutter) calc(env(safe-area-inset-bottom) + var(--sp-3));
+  overflow-y: auto;
+}
+/* Audit UX-04 (2026-11-15): the close X sat 12px above the burger X it covers (panel top
+   12px vs header 16px, flex-start vs the bar's centring), so while the drawer slid in the
+   two crosses showed off-centre. The button now sits where the burger sits (16px down,
+   centred on the 64px bar, whatever the logo height), with a visible ring so the X is
+   read as centred in its circle. */
+.jk-drawer__top { display: flex; align-items: flex-start; justify-content: space-between; }
+.jk-drawer__close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  margin-top: calc((var(--header-h-mobile) - var(--touch)) / 2);
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: var(--radius-pill);
+  color: var(--jk-white);
+  box-shadow: inset 0 0 0 1px var(--jk-hairline-dark);
+  transition: background-color var(--t-fast) var(--ease-hover);
+}
+@media (hover: hover) { .jk-drawer__close:hover { background-color: rgba(var(--jk-frost-rgb), 0.1); } }
+.jk-drawer__close .jk-icon { display: block; width: 22px; height: 22px; }
+
+.jk-drawer__nav { margin-block: var(--sp-6) var(--sp-4); }
+.jk-drawer__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-1); }
+.jk-drawer .jk-nav__link {
+  font-family: var(--jk-font-display);
+  font-weight: 900;
+  font-size: var(--fs-nav-drawer);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-display);
+  color: var(--jk-white);
+}
+.jk-drawer .jk-nav__link::after { bottom: 0.35rem; height: 2px; background: var(--jk-frost); }
+/* In the drawer the dropdown is simply shown, indented under its parent. */
+.jk-drawer .jk-nav__sub { display: grid; padding-left: var(--sp-2); margin-bottom: var(--sp-1); border-left: 2px solid var(--surface-hairline); }
+.jk-drawer .jk-nav__sublink {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  color: var(--jk-frost);
+  text-decoration: none;
+}
+.jk-drawer .jk-nav__item {
+  opacity: 0;
+  transform: translate3d(28px, 0, 0);
+  transition: opacity var(--t-slow) var(--ease-lux), transform var(--t-slow) var(--ease-lux);
+}
+.jk-drawer.is-open .jk-nav__item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(160ms + var(--i, 0) * 60ms);
+}
+
+.jk-drawer__foot { margin-top: auto; display: grid; gap: var(--sp-3); }
+.jk-drawer__area { color: var(--jk-frost-200); }
+.jk-drawer__actions { display: grid; gap: var(--sp-2); }
+.jk-drawer__actions .jk-btn--ghost { --btn-fg: var(--jk-white); }
+
+/* ---------------------------------------------------------- sticky mobile bar */
+.jk-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky-bar);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--sp-1);
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  background: rgba(var(--jk-midnight-rgb), 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--jk-hairline-dark);
+  --surface-heading: var(--jk-white);
+  --focus-color: var(--jk-frost);
+  transform: translate3d(0, 110%, 0);
+  transition: transform var(--t-slow) var(--ease-lux);
+}
+.jk-sticky.is-visible { transform: translate3d(0, 0, 0); }
+.jk-sticky__btn { width: 100%; }
+@media (min-width: 768px) { .jk-sticky { display: none; } }

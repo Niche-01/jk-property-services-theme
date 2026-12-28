@@ -1,0 +1,169 @@
+/* Property split: two linked panels. Mobile: stacked cards. Desktop: one stage, two
+   clip-path regions; the hovered/focused panel takes 62%. Transform/opacity/clip-path only. */
+
+.jk-split__heading { margin-bottom: var(--sp-6); }
+.jk-split__stage { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+
+.jk-split__panel {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--jk-blue);
+  isolation: isolate;
+}
+.jk-split__link {
+  --surface-heading: var(--jk-white);
+  --focus-color: var(--jk-frost);
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: var(--jk-frost);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-fast) var(--ease-hover);
+}
+.jk-split__link:focus-visible { outline-offset: -8px; border-radius: var(--radius-lg); }
+.jk-split__link:active { transform: scale(0.99); }
+
+.jk-split__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition: transform var(--t-slow) var(--ease-lux);
+}
+.jk-split__photo { position: absolute; inset: 0; display: block; }
+.jk-split__photo picture, .jk-split__img { display: block; width: 100%; height: 100%; }
+.jk-split__img { object-fit: cover; object-position: var(--kb-origin, 50% 50%); }
+
+.jk-split__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 30%, rgba(var(--jk-midnight-rgb), 0.55) 62%, rgba(var(--jk-midnight-rgb), 0.9) 100%);
+  transition: opacity var(--t-slow) var(--ease-lux);
+}
+.jk-split__panel .jk-snow { z-index: 2; }
+
+/* The plow blade: a frost hairline sweeping along the bottom edge on hover/focus. */
+.jk-split__blade {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 3;
+  height: 3px;
+  background: var(--jk-frost);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-plow) var(--ease-plow);
+}
+
+.jk-split__content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+}
+.jk-split__title { font-size: clamp(2.25rem, 5vw, 4rem); color: var(--jk-white); line-height: 0.95; transition: transform var(--t-slow) var(--ease-lux); }
+.jk-split__sub { color: var(--jk-frost); max-width: 34ch; transition: opacity var(--t-slow) var(--ease-lux), transform var(--t-slow) var(--ease-lux); }
+.jk-split__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-1);
+  min-height: var(--touch);
+  font-weight: 700;
+  color: var(--jk-white);
+}
+.jk-split__arrow { animation: jk-nudge 4s var(--ease-soft) infinite; }
+.jk-split__panel--right .jk-split__arrow { animation-delay: -2s; }
+@keyframes jk-nudge {
+  0%, 70%, 100% { transform: translate3d(0, 0, 0); }
+  80% { transform: translate3d(4px, 0, 0); }
+  90% { transform: translate3d(-4px, 0, 0); }
+}
+
+/* Hover / focus (any width) */
+.jk-split__link:is(:hover, :focus-visible) .jk-split__media { transform: scale(1.06); }
+.jk-split__link:is(:hover, :focus-visible) .jk-split__scrim { opacity: 0.75; }
+.jk-split__link:is(:hover, :focus-visible) .jk-split__blade { transform: scaleX(1); }
+
+/* ------------------------------------------------------------- desktop stage */
+@media (min-width: 990px) {
+  .jk-split__stage {
+    position: relative;
+    display: block;
+    height: clamp(540px, 74vh, 780px);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--jk-midnight);
+  }
+  .jk-split__panel {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    max-height: none;
+    border-radius: 0;
+    transition: clip-path var(--t-slow) var(--ease-lux);
+  }
+  .jk-split__panel--left { clip-path: inset(0 50% 0 0); }
+  .jk-split__panel--right { clip-path: inset(0 0 0 50%); }
+  .jk-split__link:focus-visible { border-radius: 0; }
+
+  /* Divider at the boundary; travels with it (its box is the whole stage, so 12% = 12% of the stage). */
+  .jk-split__stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(var(--jk-frost-rgb), 0.55) calc(50% - 1px), rgba(var(--jk-frost-rgb), 0.55) calc(50% + 1px), transparent calc(50% + 1px));
+    transition: transform var(--t-slow) var(--ease-lux);
+  }
+
+  /* Content sits inside the narrowest its region can get (38% of the stage). */
+  .jk-split__content { right: auto; width: 38%; padding: var(--sp-6); }
+  .jk-split__panel--right .jk-split__content { left: 50%; transition: transform var(--t-slow) var(--ease-lux); }
+
+  /* Title rests low with the sub-line hidden; on hover it lifts and the sub-line appears. */
+  .jk-split__sub { opacity: 0; transform: translate3d(0, 10px, 0); }
+  .jk-split__title { transform: translate3d(0, 1.1rem, 0); }
+  .jk-split__link:is(:hover, :focus-visible) .jk-split__sub { opacity: 1; transform: none; }
+  .jk-split__link:is(:hover, :focus-visible) .jk-split__title { transform: none; }
+
+  /* Left panel active: 62 / 38 */
+  .jk-split__stage:has(.jk-split__panel--left .jk-split__link:is(:hover, :focus-visible)) .jk-split__panel--left { clip-path: inset(0 38% 0 0); }
+  .jk-split__stage:has(.jk-split__panel--left .jk-split__link:is(:hover, :focus-visible)) .jk-split__panel--right { clip-path: inset(0 0 0 62%); }
+  .jk-split__stage:has(.jk-split__panel--left .jk-split__link:is(:hover, :focus-visible))::after { transform: translate3d(12%, 0, 0); }
+  .jk-split__stage:has(.jk-split__panel--left .jk-split__link:is(:hover, :focus-visible)) .jk-split__panel--right .jk-split__content { transform: translate3d(31.58%, 0, 0); }
+
+  /* Right panel active: 38 / 62 */
+  .jk-split__stage:has(.jk-split__panel--right .jk-split__link:is(:hover, :focus-visible)) .jk-split__panel--left { clip-path: inset(0 62% 0 0); }
+  .jk-split__stage:has(.jk-split__panel--right .jk-split__link:is(:hover, :focus-visible)) .jk-split__panel--right { clip-path: inset(0 0 0 38%); }
+  .jk-split__stage:has(.jk-split__panel--right .jk-split__link:is(:hover, :focus-visible))::after { transform: translate3d(-12%, 0, 0); }
+  .jk-split__stage:has(.jk-split__panel--right .jk-split__link:is(:hover, :focus-visible)) .jk-split__panel--right .jk-split__content { transform: translate3d(-31.58%, 0, 0); }
+
+  /* Reveal: the stage rises as one; the panels' own rise would fight the clip. */
+  html.jk-motion-on .jk-split__panel[data-reveal='rise']:not(.is-in) { transform: translate3d(0, 28px, 0); }
+}
+
+/* ------------------------------------------------------ compact stage (in the intro)
+   Half the container wide: a shorter stage and smaller titles so "Commercial Property"
+   fits the 38% content column. Phones: landscape cards instead of tall ones. */
+@media (max-width: 989px) { .jk-split__stage--compact .jk-split__panel { aspect-ratio: 4 / 3; max-height: 420px; } }
+.jk-split__stage--compact .jk-split__title { font-size: clamp(2rem, 3vw, 2.75rem); }
+@media (min-width: 990px) {
+  .jk-split__stage--compact { height: clamp(440px, 58vh, 560px); }
+  .jk-split__stage--compact .jk-split__content { padding: var(--sp-4); }
+}
+
+/* Phones: centred (operator 2026-11-14; text-align for .jk-section is in jk-base.css). */
+@media (max-width: 767px) {
+  .jk-split__content { justify-items: center; text-align: center; }
+  .jk-split__sub { margin-inline: auto; }
+}
